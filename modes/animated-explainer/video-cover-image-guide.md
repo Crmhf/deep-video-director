@@ -75,7 +75,7 @@
 
 正式运行前：
 
-1. 确认 [config/models.js](../../config/models.js) 中 douzimi 的 `baseUrl` 与 `apiKey` 已配置。
+1. 确认 [config/models.js](../../config/models.js) 中 douzimi 图片服务（`image.baseUrl` 与 `image.apiKey`）已配置。
 2. 按 [关键帧生成指南](../../references/keyframe-generation-guide.md) 的比例与画幅规则，从封面要求的比例映射 `size` 参数（如 16:9 → 1024x576），prompt 中不写比例词。
 3. 需要连接人物参考图时，按实际连接顺序逐张说明参考图职责，走图生图。
 

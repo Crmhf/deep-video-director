@@ -10,7 +10,7 @@
 
 ### 端点
 ```
-POST http://cf.douzimi.com:58728/v1/images/generations
+POST http://192.168.110.88:11445/images/generations
 ```
 
 ### 请求格式
@@ -38,7 +38,7 @@ POST http://cf.douzimi.com:58728/v1/images/generations
 
 ### 示例代码
 ```javascript
-const response = await fetch('http://cf.douzimi.com:58728/v1/images/generations', {
+const response = await fetch('http://192.168.110.88:11445/images/generations', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
@@ -57,7 +57,7 @@ const response = await fetch('http://cf.douzimi.com:58728/v1/images/generations'
 
 ### 端点
 ```
-POST http://cf.douzimi.com:58728/v1/video/generations
+POST http://192.168.110.88:11446/video/generations
 ```
 
 ### 请求格式（重要：必须使用 multipart/form-data）
@@ -91,7 +91,7 @@ formData.append('model', 'wan2.2-ti2v-5b');
 formData.append('prompt', '程序员疲惫地敲击键盘');
 formData.append('duration', '3');
 
-const response = await fetch('http://cf.douzimi.com:58728/v1/video/generations', {
+const response = await fetch('http://192.168.110.88:11446/video/generations', {
   method: 'POST',
   headers: {
     'Authorization': 'Bearer YOUR_API_KEY'
@@ -187,7 +187,7 @@ say -o output.aiff "要转换的文本"
 
 ```javascript
 async function pollTaskStatus(taskId) {
-  const response = await fetch(`http://cf.douzimi.com:58728/v1/tasks/${taskId}`, {
+  const response = await fetch(`http://192.168.110.88:11446/tasks/${taskId}`, {
     headers: {
       'Authorization': 'Bearer YOUR_API_KEY'
     }

@@ -6,9 +6,9 @@
 
 ## 模型配置
 
-- **模型服务**: douzimi
-- **API 端点**: `http://cf.douzimi.com:58728/v1`
-- **模型名称**: `qwen-image-flash`
+- **模型服务**: douzimi（图片服务，直连内网端点）
+- **API 端点**: `http://192.168.110.88:11445`（以 `config.douzimi.image.baseUrl` 为准）
+- **模型名称**: `qwen-image-flash`（以 `config.douzimi.image.model` 为准）
 - **输出格式**: PNG
 
 ## 输入规范
@@ -82,14 +82,14 @@
 ### API 调用示例
 
 ```javascript
-const response = await fetch(`${config.douzimi.baseUrl}/images/generations`, {
+const response = await fetch(`${config.douzimi.image.baseUrl}/images/generations`, {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${config.douzimi.apiKey}`
+    'Authorization': `Bearer ${config.douzimi.image.apiKey}`
   },
   body: JSON.stringify({
-    model: config.douzimi.models.image,
+    model: config.douzimi.image.model,
     prompt: '卡通动画风格，一位年轻程序员坐在电脑前，现代办公室环境，纯画面无边框',
     n: 1,
     size: '576x1024'  // 9:16 竖屏比例
@@ -103,14 +103,14 @@ const response = await fetch(`${config.douzimi.baseUrl}/images/generations`, {
 const config = require('./config/models.js');
 
 async function generateKeyframe(prompt, outputPath) {
-  const response = await fetch(`${config.douzimi.baseUrl}/images/generations`, {
+  const response = await fetch(`${config.douzimi.image.baseUrl}/images/generations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${config.douzimi.apiKey}`
+      'Authorization': `Bearer ${config.douzimi.image.apiKey}`
     },
     body: JSON.stringify({
-      model: config.douzimi.models.image,
+      model: config.douzimi.image.model,
       prompt: prompt,
       n: 1,
       size: '576x1024'  // 由创建视频时确定的比例映射而来
@@ -154,14 +154,14 @@ const config = require('./config/models.js');
 async function generateKeyframe(prompt, refImagePath, outputPath) {
   const imageBuffer = fs.readFileSync(refImagePath);
   const base64Image = imageBuffer.toString('base64');
-  const response = await fetch(`${config.douzimi.baseUrl}/images/generations`, {
+  const response = await fetch(`${config.douzimi.image.baseUrl}/images/generations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${config.douzimi.apiKey}`
+      'Authorization': `Bearer ${config.douzimi.image.apiKey}`
     },
     body: JSON.stringify({
-      model: config.douzimi.models.image,
+      model: config.douzimi.image.model,
       prompt: prompt,
       image: base64Image,   // 人物参考图（图生图）；无关键人物时可省略
       n: 1,

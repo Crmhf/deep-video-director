@@ -62,17 +62,20 @@ module.exports = {
   },
 
   // ========== 图片和视频生成服务 ==========
-  // 服务地址：http://cf.douzimi.com:58728/v1
+  // 图片服务（关键帧）：http://192.168.110.88:11445
+  // 视频服务（分段视频）：http://192.168.110.88:11446
   douzimi: {
-    baseUrl: 'http://cf.douzimi.com:58728/v1',
-    // TODO: 填写真实的 douzimi API Key
-    // 获取地址：联系服务管理员
-    apiKey: 'xxxxxx',
-    models: {
-      // 关键帧图片生成
-      image: 'qwen-image-flash',
-      // 分段视频生成（图生视频）
-      video: 'wan2.2-ti2v-5b'
+    image: {
+      baseUrl: 'http://192.168.110.88:11445',
+      // TODO: 填写真实的 douzimi API Key
+      // 获取地址：联系服务管理员
+      apiKey: 'xxxxxx',
+      model: 'qwen-image-flash'
+    },
+    video: {
+      baseUrl: 'http://192.168.110.88:11446',
+      apiKey: 'xxxxxx',
+      model: 'wan2.2-ti2v-5b'
     }
   },
 

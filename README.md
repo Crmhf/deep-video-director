@@ -86,7 +86,8 @@ vim models.js
 |------|------|---------|
 | **MIMO** | 语音合成（TTS） | https://mimo.mi.com/ |
 | **MiniMax** | 音乐生成 | https://www.minimaxi.com/ |
-| **douzimi** | 图片/视频生成 | 联系服务管理员 |
+| **douzimi（图片）** | 关键帧生成 | `http://192.168.110.88:11445` |
+| **douzimi（视频）** | 分段视频生成 | `http://192.168.110.88:11446` |
 
 > ⚠️ `models.js` 包含真实的 API Key，已被 `.gitignore` 排除，不会被提交到版本库。
 
@@ -321,7 +322,7 @@ deep-video-director/
 
 - **MIMO**：访问 https://mimo.mi.com/ 注册并获取
 - **MiniMax**：访问 https://www.minimaxi.com/ 注册并获取
-- **douzimi**：联系服务管理员获取
+- **douzimi**：内网服务（图片 `http://192.168.110.88:11445`、视频 `http://192.168.110.88:11446`），联系服务管理员获取
 
 ### Q2: models.js 和 models.sample.js 有什么区别？
 

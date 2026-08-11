@@ -12,8 +12,10 @@
 
 ## 基础
 
-- **baseUrl**：`config.douzimi.baseUrl`（当前 `http://cf.douzimi.com:58728/v1`）
-- **认证**：`Authorization: Bearer <config.douzimi.apiKey>`
+- **双服务端点（图片与视频是独立服务，各连各的）**：
+  - 图片生成（关键帧）：`config.douzimi.image.baseUrl`（当前 `http://192.168.110.88:11445`）
+  - 视频生成（分段视频）：`config.douzimi.video.baseUrl`（当前 `http://192.168.110.88:11446`）
+- **认证**：各自服务用 `Authorization: Bearer <config.douzimi.image|video.apiKey>`
 - **请求格式差异（重要）**：
   - 图片生成：JSON（`Content-Type: application/json`）
   - 视频生成：**必须 multipart/form-data**（JSON 会报 `prompt is required`）
@@ -60,9 +62,9 @@ formData.append('prompt', '镜头缓缓推进，程序员专注地敲击键盘�
 formData.append('duration', '3');
 // 关键帧图片作为文件或 base64 字段传入，字段名以实时 schema 为准（常见为 image / image_base64）
 
-const response = await fetch(`${config.douzimi.baseUrl}/video/generations`, {
+const response = await fetch(`${config.douzimi.video.baseUrl}/video/generations`, {
   method: 'POST',
-  headers: { 'Authorization': `Bearer ${config.douzimi.apiKey}` },  // 不手动设 Content-Type
+  headers: { 'Authorization': `Bearer ${config.douzimi.video.apiKey}` },  // 不手动设 Content-Type
   body: formData
 });
 ```
@@ -87,7 +89,7 @@ const response = await fetch(`${config.douzimi.baseUrl}/video/generations`, {
 ## 任务生命周期（异步轮询）
 
 1. **提交**：发起请求，记录 `task_id`、模型、参数、素材编号与请求完整副本。
-2. **轮询**：`GET {baseUrl}/tasks/{task_id}`（认证头同上），间隔不小于 5 秒，直到 `status` 进入终态（`succeeded`／`failed` 或等价终态，字段以实时 schema 为准）。超时上限以服务文档为准，不无限轮询。
+2. **轮询**：`GET {config.douzimi.video.baseUrl}/tasks/{task_id}`（认证头同上），间隔不小于 5 秒，直到 `status` 进入终态（`succeeded`／`failed` 或等价终态，字段以实时 schema 为准）。超时上限以服务文档为准，不无限轮询。
 3. **下载**：终态成功后，从响应中取视频资源（URL 或 base64，字段以实时 schema 为准），**立即下载到当前作品的 `temp/<作品名>/` 文件夹**（如 `分段01.mp4`），不得只记录 URL 不落盘。
 4. **记录**：保留模型、参数、素材映射、任务 ID、终态、失败原因与本地路径。
 

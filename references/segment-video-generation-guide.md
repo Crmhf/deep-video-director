@@ -6,9 +6,9 @@
 
 ## 模型配置
 
-- **模型服务**: douzimi
-- **API 端点**: `http://cf.douzimi.com:58728/v1`
-- **模型名称**: `wan2.2-ti2v-5b`
+- **模型服务**: douzimi（视频服务，直连内网端点）
+- **API 端点**: `http://192.168.110.88:11446`（以 `config.douzimi.video.baseUrl` 为准）
+- **模型名称**: `wan2.2-ti2v-5b`（以 `config.douzimi.video.model` 为准）
 - **输入**: 关键帧图片
 - **输出**: MP4 视频
 
@@ -53,14 +53,14 @@ const fs = require('fs');
 async function submitSegmentVideo(keyframePath, prompt, duration) {
   // 视频接口必须使用 multipart/form-data；关键帧图片作为文件字段传入（字段名以实时 schema 为准）
   const formData = new FormData();
-  formData.append('model', config.douzimi.models.video);
+  formData.append('model', config.douzimi.video.model);
   formData.append('prompt', prompt);
   formData.append('duration', String(duration));
   formData.append('image', new Blob([fs.readFileSync(keyframePath)]), 'keyframe.png');
 
-  const response = await fetch(`${config.douzimi.baseUrl}/video/generations`, {
+  const response = await fetch(`${config.douzimi.video.baseUrl}/video/generations`, {
     method: 'POST',
-    headers: { 'Authorization': `Bearer ${config.douzimi.apiKey}` },  // 不手动设 Content-Type
+    headers: { 'Authorization': `Bearer ${config.douzimi.video.apiKey}` },  // 不手动设 Content-Type
     body: formData
   });
   const data = await response.json();
