@@ -94,14 +94,14 @@ ffmpeg -f concat -safe 0 -i "$WORK/节拍-filelist.txt" -c copy "$WORK/merged_vi
 #!/bin/bash
 
 # 视频合并脚本
-# 用法: ./merge-video.sh
+# 用法: ./merge-video.sh <作品名>
 
 set -e
 
-# 配置
-TEMP_DIR="./temp"
-OUTPUT_DIR="./output"
-OUTPUT_FILE="final_video.mp4"
+# 配置（过程内容在 temp/<作品名>/，成片写入 output/<作品名>/，构建版本递增）
+WORK_NAME="${1:?请传入作品名}"
+TEMP_DIR="./temp/$WORK_NAME"
+OUTPUT_DIR="./output/$WORK_NAME"
 
 # 创建输出目录
 mkdir -p "$OUTPUT_DIR"
@@ -133,8 +133,10 @@ else
   VIDEO_INPUT="$TEMP_DIR/merged_video.mp4"
 fi
 
-# 步骤 5: 最终合并
+# 步骤 5: 最终合并（构建版本号递增，不覆盖旧版本）
 echo "步骤 5: 最终合并..."
+BUILD_N=$(( $(ls "$OUTPUT_DIR"/${WORK_NAME}-成片-*.mp4 2>/dev/null | wc -l) + 1 ))
+OUTPUT_FILE="${WORK_NAME}-成片-v${BUILD_N}.mp4"
 ffmpeg -i "$VIDEO_INPUT" -i "$TEMP_DIR/mixed_audio.wav" \
   -c:v copy -c:a aac -b:a 192k \
   -map 0:v:0 -map 1:a:0 \

@@ -35,41 +35,26 @@
 
 ### 3. Prompt 结构
 
-```
-[情感基调]，[语速]，[音量]，[旁白文本]
-```
+MIMO TTS 没有独立的语速/音量数值参数，**语速与情感通过风格指令文字和内联情绪标签控制**（见下方"语速与情感"），旁白文本只放 `assistant` 内容中。
 
 ## API 调用
 
-MIMO TTS 的**真实调用方式以 [mimo-tts-guide.md](mimo-tts-guide.md) 为准**：通过 `POST {baseUrl}/v1/chat/completions` 调用，`messages` 中 `user` 放风格指令、`assistant` 放要合成的文本，`audio.voice` 指定音色（内置音色用名字如"白桦"，克隆音色用 `data:audio/wav;base64,...`）。本指南不再重复示例代码，避免与权威文档口径不一致；调用前完整读取 mimo-tts-guide.md 和 [config/models.js](../config/models.js)。
+MIMO TTS 的**真实调用方式以 [mimo-tts-guide.md](mimo-tts-guide.md) 为准**：通过 `POST {baseUrl}/v1/chat/completions` 调用，`messages` 中 `user` 放风格指令（含语速、情感、音色气质描述）、`assistant` 放要合成的文本，`audio.voice` 指定音色（内置音色用名字如"白桦"，克隆音色用 `data:audio/wav;base64,...`）。本指南不再重复示例代码，避免与权威文档口径不一致；调用前完整读取 mimo-tts-guide.md 和 [config/models.js](../config/models.js)。
 
-## 语速控制
+## 语速与情感
 
-| 语速 | 值 | 适用场景 |
-|------|------|---------|
-| 慢速 | 0.8 | 抒情、强调 |
-| 正常 | 1.0 | 标准叙事 |
-| 快速 | 1.2 | 活泼、紧凑 |
+MIMO TTS 支持**内联情绪标签**（见 mimo-tts-guide.md），直接在旁白文本中标记情绪与停顿：
 
-## 情感表达
+| 标签 | 效果 | 示例 |
+|------|------|------|
+| `[crying]` | 哭泣 | `[crying] 她真的离开了…` |
+| `[pause]` | 停顿 | `但你知道吗？[pause] 她总说要活得比我们都久` |
+| `[whispering]` | 耳语 | `[whispering] 别出声，有人在听` |
+| `[laughing]` | 笑声 | `[laughing] 这也太荒谬了` |
+| `[sighing]` | 叹气 | `[sighing] 算了，就这样吧` |
+| `[sniffles]` | 抽泣 | `[sniffles] 我没事，真的` |
 
-### 情感类型
-
-- **平静**: 标准语速，平稳音调
-- **激动**: 稍快语速，音调起伏
-- **悲伤**: 慢速，低沉音调
-- **欢快**: 快速，明亮音调
-- **紧张**: 快速，音调紧绷
-
-### 情感 Prompt 示例
-
-```
-平静叙述，语速适中，音调平稳，今天是个阳光明媚的日子
-```
-
-```
-激动兴奋，语速稍快，音调上扬，我们终于成功了
-```
+语速、音调和整体气质通过 `user` 风格指令自然语言描述控制（例如"声音低沉沙哑一点，语速偏慢，像在讲述一段回忆"），**不使用数值参数**；风格指令只影响表达方式，不改变 `assistant` 中的旁白文本。
 
 ## 输出管理
 

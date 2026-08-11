@@ -1,8 +1,8 @@
 .DS_Store
 Thumbs.db
 temp
+output
 
 # 敏感配置文件（包含真实 API Key）
 config/models.js
 
-output

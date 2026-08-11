@@ -184,7 +184,7 @@ director 使用六步流程创建完整视频：
 
 ### 步骤 6：合并输出
 
-使用 FFmpeg 将所有素材合并为最终视频（**所有生成内容统一在 `temp/<作品名>/` 文件夹内**，Prompt、关键帧、分段视频、音频与成片全部放同一处）：
+使用 FFmpeg 将所有素材合并为最终视频（**过程内容统一在 `temp/<作品名>/` 文件夹内**，Prompt、关键帧、分段视频、音频与合并中间产物放同一处；**最终成片写入 `output/<作品名>/`，每次构建递增版本号**）：
 
 ```bash
 # 合并分段视频
@@ -201,11 +201,13 @@ ffmpeg -i merged_voiceover.wav -i 背景音乐.mp3 \
 # 添加字幕
 ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/<作品名>/video_with_subs.mp4
 
-# 最终合并
+# 最终合并：输出到 output/<作品名>/，构建版本号递增，不覆盖旧版本
+mkdir -p "output/<作品名>"
+BUILD_N=$(( $(ls output/<作品名>/<作品名>-成片-*.mp4 2>/dev/null | wc -l) + 1 ))
 ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
   -c:v copy -c:a aac -b:a 192k \
   -map 0:v:0 -map 1:a:0 \
-  temp/<作品名>/<作品名>-成片.mp4
+  "output/<作品名>/<作品名>-成片-v${BUILD_N}.mp4"
 ```
 
 ## 使用示例
@@ -306,8 +308,8 @@ deep-video-director/
 │   ├── voiceover-guide.md
 │   ├── video-merging-guide.md
 │   └── ...
-├── temp/                  # 中间文件（不提交）
-├── output/                # 最终输出（不提交）
+├── temp/                  # 过程内容（每支作品一个 temp/<作品名>/ 子文件夹，不提交）
+├── output/                # 最终成片（每支作品一个 output/<作品名>/ 子文件夹，不提交）
 ├── voices/                # 内置音色库
 ├── SKILL.md               # Agent Skill 定义
 └── README.md              # 本文件

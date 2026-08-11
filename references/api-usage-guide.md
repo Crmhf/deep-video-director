@@ -2,7 +2,9 @@
 
 ## 概述
 
-本文档记录了视频构建过程中使用的各个 API 的正确调用方式。
+本文档记录了视频构建过程中各个 API 的**实测调用记录**（含曾经踩过的坑），供溯源与排查。
+
+> **正式执行以各自权威文档为准**：douzimi 关键帧与分段视频 → [douzimi 执行 API 参考](../../tools/douzimi-api.md)；MIMO TTS → [mimo-tts-guide.md](mimo-tts-guide.md)；MiniMax 音乐 → [背景音乐生成指南](background-music-guide.md)。本文件第 4 节"MIMO TTS（待修复）"记录的是旧问题，正确端点与调用方式已由 mimo-tts-guide.md 解决；macOS `say` 仅作无密钥时的临时兜底，不作为正式路径。
 
 ## 1. douzimi 图片生成 API
 
