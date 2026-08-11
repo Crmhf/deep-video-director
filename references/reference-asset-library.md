@@ -6,6 +6,8 @@
 
 表中的相对路径均以本文件所在的 `references/` 目录为起点。选择资产后只确认文件存在且扩展名为 `.wav`，随后通过目标平台上传并尝试生成；不例行检查 SHA-256、编码、采样率、位深或声道。平台拒绝时保留并返回实际错误，再针对该错误诊断。文件缺失时明确报错并停止，不得扫描作品目录寻找同名文件作为替代。表中的媒体规格与 SHA-256 只用于资产来源和版本追踪，不是每次使用前的强制校验。
 
+稳定标识中的版本号（`-v1`、`-v2`）表示该音色样本的迭代版本，不是不同音色：某音色重新生成或重新标准化后递增版本号，同时更新文件、时长与哈希；`-v2` 只表示当前权威版本，历史 `-v1` 文件若已删除不再列出。名称去掉版本号即为 mimo `voice` 参数或克隆音色的稳定标识。
+
 ## 内置音色
 
 全部音频均为 48 kHz、16-bit PCM、双声道 WAV，可作为标准化音色参考。
@@ -30,7 +32,12 @@
 | `English-Ultra-High-Pitched-Teenage-Male-v1` | 十五至十六岁英文少年男声，极高音域，明亮通透、能量充沛；表达高调自信，节奏活泼，音色接近女声边界。 | 5.061937 秒 | [English-Ultra-High-Pitched-Teenage-Male-v1.wav](../voices/English-Ultra-High-Pitched-Teenage-Male-v1.wav) | `7c0d370491146dbc9f0c60cdbaedc329e2f10790528ec678fae6d39ef2a156dd` |
 | `English-Bright-High-Pitched-Teenage-Male-v1` | 十七至十八岁英文少年男声，高音男高音音域，明亮有力；气息支撑稳定，保留清晰的少年男性胸腔共鸣，表达自信活泼。 | 5.061937 秒 | [English-Bright-High-Pitched-Teenage-Male-v1.wav](../voices/English-Bright-High-Pitched-Teenage-Male-v1.wav) | `58a33d67dafb618a8ecc7834a5c229515c9df9a562533ebecd13e59fe37b20ca` |
 
-用户选择内置音色后，通过 mimo TTS 调用 `POST {baseUrl}/audio/speech` 并以所选音色名作为 `voice` 参数生成旁白，全部片段使用同一音色名或同一份已确认音频。清单中的 WAV 文件是音色身份与标准化的唯一权威来源；当前片段的准确旁白仍只由定稿文本决定。
+用户选择内置音色后，按 [config/models.js](../config/models.js) 定义的两条路线使用，全部片段保持同一份已确认音色：
+
+- **mimo 平台原声（`mimo.builtInVoices`，如冰糖、茉莉、白桦等）**：直接用音色名作为 `voice` 参数调用 `mimo-v2.5-tts` 生成旁白。
+- **skill 自带克隆音色（`mimo.cloneVoices`，如温厚沉稳青年男声等 13 个）**：通过 `mimo-v2.5-tts-voiceclone` 模型，附本清单对应 WAV 作为 `reference_audio` 生成旁白；清单中的 WAV 文件是该音色身份与标准化的唯一权威来源。
+
+当前片段的准确旁白仍只由定稿文本决定。
 
 ## 扩充边界
 

@@ -50,6 +50,8 @@
 - **中视频**: 1-3分钟 (20-60个分段)
 - **长视频**: 3-5分钟 (60-100个分段)
 
+> 分段是唯一生成单位：一个分段 = 一个旁白子句 + 一个关键帧 + 一个图生视频请求 + 一段旁白音频，编号一一对应。旁白子句长度按分段时长档位控制（中文 2 秒约 8–12 字、3 秒约 12–15 字、5 秒约 20–25 字），见主 `SKILL.md` 共享片段规则。
+
 ### 1.5 字幕设置
 
 字幕分为两种类型，详见 [字幕设计指南](subtitle-design-guide.md)：
@@ -337,5 +339,5 @@ ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
 - [关键帧生成指南](keyframe-generation-guide.md)
 - [分段视频生成指南](segment-video-generation-guide.md)
 - [背景音乐生成指南](background-music-guide.md)
-- [背景旁白生成指南](voiceover-guide.md)
+- [旁白生成指南](voiceover-guide.md)
 - [视频合并指南](video-merging-guide.md)
