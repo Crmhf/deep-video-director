@@ -32,10 +32,10 @@
 | `English-Ultra-High-Pitched-Teenage-Male-v1` | 十五至十六岁英文少年男声，极高音域，明亮通透、能量充沛；表达高调自信，节奏活泼，音色接近女声边界。 | 5.061937 秒 | [English-Ultra-High-Pitched-Teenage-Male-v1.wav](../voices/English-Ultra-High-Pitched-Teenage-Male-v1.wav) | `7c0d370491146dbc9f0c60cdbaedc329e2f10790528ec678fae6d39ef2a156dd` |
 | `English-Bright-High-Pitched-Teenage-Male-v1` | 十七至十八岁英文少年男声，高音男高音音域，明亮有力；气息支撑稳定，保留清晰的少年男性胸腔共鸣，表达自信活泼。 | 5.061937 秒 | [English-Bright-High-Pitched-Teenage-Male-v1.wav](../voices/English-Bright-High-Pitched-Teenage-Male-v1.wav) | `58a33d67dafb618a8ecc7834a5c229515c9df9a562533ebecd13e59fe37b20ca` |
 
-用户选择内置音色后，按 [config/models.js](../config/models.js) 定义的两条路线使用，全部片段保持同一份已确认音色：
+用户选择内置音色后，按 [config/models.js](../config/models.js) 定义的两条路线使用（真实调用以 [mimo-tts-guide.md](mimo-tts-guide.md) 为准），全部片段保持同一份已确认音色：
 
-- **mimo 平台原声（`mimo.builtInVoices`，如冰糖、茉莉、白桦等）**：直接用音色名作为 `voice` 参数调用 `mimo-v2.5-tts` 生成旁白。
-- **skill 自带克隆音色（`mimo.cloneVoices`，如温厚沉稳青年男声等 13 个）**：通过 `mimo-v2.5-tts-voiceclone` 模型，附本清单对应 WAV 作为 `reference_audio` 生成旁白；清单中的 WAV 文件是该音色身份与标准化的唯一权威来源。
+- **mimo 平台原声（`mimo.builtInVoices`，如冰糖、茉莉、白桦等）**：在 `audio.voice` 直接填音色名调用 `mimo-v2.5-tts` 生成旁白。
+- **skill 自带克隆音色（`mimo.cloneVoices`，如温厚沉稳青年男声等 13 个）**：把本清单对应 WAV 转 base64，在 `audio.voice` 填 `data:audio/wav;base64,<数据>`，用 `mimo-v2.5-tts-voiceclone` 生成旁白；清单中的 WAV 文件是该音色身份与标准化的唯一权威来源。
 
 当前片段的准确旁白仍只由定稿文本决定。
 

@@ -113,13 +113,15 @@ async function generateKeyframe(prompt, outputPath) {
       model: config.douzimi.models.image,
       prompt: prompt,
       n: 1,
-      size: '1024x1024'  // 根据比例调整
+      size: '576x1024'  // 由创建视频时确定的比例映射而来
     })
   });
   
   const data = await response.json();
-  // 下载并保存图片
-  return data.data[0].url;
+  // 图片接口返回 base64（b64_json），解码后保存；完整请求/响应与错误处理见 tools/douzimi-api.md
+  const b64 = data.data[0].b64_json;
+  fs.writeFileSync(outputPath, Buffer.from(b64, 'base64'));
+  return outputPath;
 }
 ```
 
@@ -167,12 +169,14 @@ async function generateKeyframe(prompt, refImagePath, outputPath) {
     })
   });
   const data = await response.json();
-  // 下载并保存图片
-  return data.data[0].url;
+  // 图片接口返回 base64（b64_json），解码后保存
+  const b64 = data.data[0].b64_json;
+  fs.writeFileSync(outputPath, Buffer.from(b64, 'base64'));
+  return outputPath;
 }
 ```
 
-具体请求字段以目标服务的实时 schema 为准。
+具体请求字段以目标服务的实时 schema 为准；完整请求／响应、任务生命周期与错误处理见 [douzimi 执行 API 参考](../../tools/douzimi-api.md)。
 
 ### 无参考图时的兜底
 
@@ -180,8 +184,8 @@ async function generateKeyframe(prompt, refImagePath, outputPath) {
 
 ## 输出管理
 
-- **文件命名**: `关键帧_01.png`, `关键帧_02.png`, ...
-- **存储位置**: `temp/` 目录
+- **文件命名**: 按[视频创建完整流程](video-creation-workflow.md)的统一规范，如 `分段01-关键帧.png`（Cinematic Drama 为 `节拍01-段1-关键帧.png`）
+- **存储位置**: 当前作品的 `temp/<作品名>/` 文件夹
 - **分辨率**: 根据视频比例自动选择
 
 ## 质量检查

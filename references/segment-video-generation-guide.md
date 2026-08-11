@@ -50,29 +50,25 @@
 const config = require('./config/models.js');
 const fs = require('fs');
 
-async function generateSegmentVideo(imagePath, prompt, duration, outputPath) {
-  const imageBuffer = fs.readFileSync(imagePath);
-  const base64Image = imageBuffer.toString('base64');
-  
+async function submitSegmentVideo(keyframePath, prompt, duration) {
+  // 视频接口必须使用 multipart/form-data；关键帧图片作为文件字段传入（字段名以实时 schema 为准）
+  const formData = new FormData();
+  formData.append('model', config.douzimi.models.video);
+  formData.append('prompt', prompt);
+  formData.append('duration', String(duration));
+  formData.append('image', new Blob([fs.readFileSync(keyframePath)]), 'keyframe.png');
+
   const response = await fetch(`${config.douzimi.baseUrl}/video/generations`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${config.douzimi.apiKey}`
-    },
-    body: JSON.stringify({
-      model: config.douzimi.models.video,
-      image: base64Image,
-      prompt: prompt,
-      duration: duration,
-      fps: 24
-    })
+    headers: { 'Authorization': `Bearer ${config.douzimi.apiKey}` },  // 不手动设 Content-Type
+    body: formData
   });
-  
   const data = await response.json();
-  return data.video_url;
+  return data.task_id;  // 返回任务 ID，生成是异步的，需轮询状态
 }
 ```
+
+生成是**异步任务**：提交后轮询 `GET {baseUrl}/tasks/{task_id}`，`status` 进入成功终态后取视频资源下载到 `temp/<作品名>/`。完整请求／响应、任务生命周期、错误处理与下载规范见 [douzimi 执行 API 参考](../../tools/douzimi-api.md)。
 
 ## 时长控制
 
@@ -112,8 +108,8 @@ async function generateSegmentVideo(imagePath, prompt, duration, outputPath) {
 
 ## 输出管理
 
-- **文件命名**: `片段_01.mp4`, `片段_02.mp4`, ...
-- **存储位置**: `temp/` 目录
+- **文件命名**: 按[视频创建完整流程](video-creation-workflow.md)的统一规范，如 `分段01.mp4`（Cinematic Drama 为 `节拍01-段1.mp4`）
+- **存储位置**: 当前作品的 `temp/<作品名>/` 文件夹
 - **格式**: MP4
 - **帧率**: 24fps
 

@@ -10,6 +10,49 @@
 1. 创建视频 → 2. 整理分镜脚本 → 3. 生成关键帧 → 4. 生成分段视频 → 5. 生成音频 → 6. 合并输出
 ```
 
+## 作品目录结构与文件命名（统一规范）
+
+所有生成内容统一收敛到 `temp/<作品名>/` 文件夹内，不分散到其他目录。每支作品一个文件夹，过程内容全部平铺其中；其他指南中的命名示例均以此节为权威。
+
+```
+temp/<作品名>/
+├── 分段01.md              # 分段 Prompt（讲稿旁白.md、人物清单也放这里）
+├── 分段01-关键帧.png
+├── 分段01.mp4
+├── 分段01-旁白.wav
+├── 背景音乐.mp3
+├── merged_video.mp4       # 合并中间产物（可选）
+└── <作品名>-成片.mp4      # 最终成片
+```
+
+### 命名（旁白驱动动画：Animated Explainer / Storytime）
+
+分段编号 NN 从 01 起两位补零；旁白子句、关键帧、分段视频、旁白音频编号一一对齐：
+
+- Prompt：`分段NN.md`
+- 关键帧：`分段NN-关键帧.png`
+- 分段视频：`分段NN.mp4`
+- 旁白音频：`分段NN-旁白.wav`
+- 背景音乐：`背景音乐.mp3`
+- 最终成片：`<作品名>-成片.mp4`
+
+### 命名（Cinematic Drama）
+
+编号为「节拍-段」双层，节拍 NN、段 M（两位补零）：
+
+- Prompt：`节拍NN-段M.md`
+- 关键帧：`节拍NN-段M-关键帧.png`
+- 分段视频：`节拍NN-段M.mp4`
+- 节拍成片：`节拍NN.mp4`
+- 角色对白音频：`节拍NN-段M-<角色>.wav`
+- 最终成片：`<作品名>-成片.mp4`
+
+### 原则
+
+- 编号从 01 起两位补零；缺失、中断或重复编号时先修正再进入生成。
+- **所有过程内容只写入 `temp/<作品名>/`**，不把中间素材、Prompt 或成片写到 skill 其他目录或作品目录之外；合并中间产物可留在同一文件夹。
+- Prompt 文件与对应素材使用同一分段编号（`分段01.md` ↔ `分段01-关键帧.png` ↔ `分段01.mp4` ↔ `分段01-旁白.wav`）。
+
 ## 第一步：创建视频 - 需求收集
 
 ### 1.1 视频主题
@@ -168,7 +211,7 @@ for (const segment of storyboard) {
     prompt: segment.imageKeyword,
     refImage: segment.refImages, // 本片段需要的关键人物参考图（无关键人物时省略）
     size: videoSizes[videoRatio], // 如 '9:16' → '576x1024'
-    outputPath: `temp/关键帧_${segment.number}.png`
+    outputPath: `temp/<作品名>/分段${segment.number}-关键帧.png`
   });
 }
 ```
@@ -193,14 +236,14 @@ for (const segment of storyboard) {
 // 遍历每个分段
 for (const segment of storyboard) {
   // 读取关键帧图片
-  const keyframePath = `temp/关键帧_${segment.number}.png`;
+  const keyframePath = `temp/<作品名>/分段${segment.number}-关键帧.png`;
   
   // 生成分段视频
   const video = await generateSegmentVideo({
     image: keyframePath,
     prompt: segment.motionDescription,
     duration: segment.duration,
-    outputPath: `temp/片段_${segment.number}.mp4`
+    outputPath: `temp/<作品名>/分段${segment.number}.mp4`
   });
 }
 ```
@@ -224,7 +267,7 @@ for (const segment of storyboard) {
     text: segment.voiceover,
     voice: selectedVoice,
     speed: voiceSpeed,
-    outputPath: `temp/旁白_${segment.number}.wav`
+    outputPath: `temp/<作品名>/分段${segment.number}-旁白.wav`
   });
 }
 ```
@@ -236,7 +279,7 @@ for (const segment of storyboard) {
 const music = await generateBackgroundMusic({
   prompt: musicDescription,
   duration: totalDuration,
-  outputPath: 'temp/背景音乐.mp3'
+  outputPath: 'temp/<作品名>/背景音乐.mp3'
 });
 ```
 
@@ -251,25 +294,26 @@ const music = await generateBackgroundMusic({
 ### 6.1 合并流程
 
 ```bash
+# 所有生成内容统一在 temp/<作品名>/ 下（命名规范见"作品目录结构与文件命名"）
 # 1. 合并分段视频
-ffmpeg -f concat -safe 0 -i filelist.txt -c copy temp/merged_video.mp4
+ffmpeg -f concat -safe 0 -i filelist.txt -c copy temp/<作品名>/merged_video.mp4
 
 # 2. 合并旁白音频
-ffmpeg -i "concat:旁白_01.wav|旁白_02.wav|..." -c copy temp/merged_voiceover.wav
+ffmpeg -i "concat:分段01-旁白.wav|分段02-旁白.wav|..." -c copy temp/<作品名>/merged_voiceover.wav
 
 # 3. 混合背景音乐和旁白
 ffmpeg -i merged_voiceover.wav -i 背景音乐.mp3 \
   -filter_complex "[0:a]volume=1.0[voice];[1:a]volume=0.2[music];[voice][music]amix=inputs=2:duration=longest[out]" \
-  -map "[out]" temp/mixed_audio.wav
+  -map "[out]" temp/<作品名>/mixed_audio.wav
 
 # 4. 添加字幕
-ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/video_with_subs.mp4
+ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/<作品名>/video_with_subs.mp4
 
 # 5. 最终合并
 ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
   -c:v copy -c:a aac -b:a 192k \
   -map 0:v:0 -map 1:a:0 \
-  output/final_video.mp4
+  temp/<作品名>/<作品名>-成片.mp4
 ```
 
 ### 6.2 输出规格

@@ -19,7 +19,7 @@ Cinematic Drama 不使用“单一旁白音色等片段 1 再锁定”的默认�
 ## 路线 A：使用已有音色
 
 1. 展示 skill 内置清单以及宿主项目明确登记且状态为已确认的补充音色。选择后只确认已登记文件存在且扩展名为 `.wav`；不临时换用同名历史文件。
-2. 按 [config/models.js](../config/models.js) 定义的两条路线调用 mimo：**平台原声**（`mimo.builtInVoices`，如冰糖、茉莉、白桦）用 `model: mimo-v2.5-tts` + `voice: 音色名`；**skill 克隆音色**（`mimo.cloneVoices`，如温厚沉稳青年男声）用 `model: mimo-v2.5-tts-voiceclone` + `reference_audio: 对应 WAV 的 base64`。两条路线都传 `input`（定稿旁白）、`speed` 与 `response_format: 'wav'`，为每个片段生成独立旁白文件。
+2. 按 [config/models.js](../config/models.js) 定义的两条路线调用 mimo（**真实调用以 [mimo-tts-guide.md](mimo-tts-guide.md) 为准**，走 `POST {baseUrl}/v1/chat/completions`，`messages` 的 `user` 放风格指令、`assistant` 放定稿旁白）：**平台原声**（`mimo.builtInVoices`，如冰糖、茉莉、白桦）用 `audio.voice: 音色名`；**skill 克隆音色**（`mimo.cloneVoices`，如温厚沉稳青年男声）用 `audio.voice: data:audio/wav;base64,<对应 WAV 的 base64>`。为每个片段生成独立旁白文件。
 3. 全部片段使用同一音色名或同一份已确认音频；旁白内容只来自定稿文本，不复述参考音频原话。
 4. 先只生成片段 1 的旁白与视频；确认任务成功返回后交给用户审阅，由用户确认实际结果，通过后再生成其余片段。默认不代替用户播放、听写或执行内容质检。
 5. 不从片段 1 再抽取音频替换库内参考。否则锚点会从用户选择的已登记音色悄然变成一次生成结果，失去可追踪性。
@@ -28,7 +28,7 @@ Cinematic Drama 不使用“单一旁白音色等片段 1 再锁定”的默认�
 
 1. 先确认本期声音描述。片段 1 使用 mimo 按已确认的声音描述生成旁白，不调用历史音频或库内音频克隆。
 2. 先只生成片段 1；确认任务成功返回后交给用户审阅，再次通过用户确认后才将它作为本期音色锚点。默认不代替用户播放、听写或执行内容质检。
-3. 从最终确认的片段 1 保存标准化纯音频（WAV），供片段 2 以后统一使用；后续片段继续使用同一音色（平台原声走 `voice` 参数，克隆音色走 `reference_audio`）调用 mimo 生成，保证音色一致。更换音色时从新的已确认片段重新建立锚点并创建新版本，不静默切换到其他候选音频。
+3. 从最终确认的片段 1 保存标准化纯音频（WAV），供片段 2 以后统一使用；后续片段继续使用同一音色（平台原声走 `audio.voice: 音色名`，克隆音色走 `data:audio/wav;base64,...`）调用 mimo 生成，保证音色一致。更换音色时从新的已确认片段重新建立锚点并创建新版本，不静默切换到其他候选音频。
 
 ## 独立制作音色候选
 

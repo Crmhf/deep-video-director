@@ -41,59 +41,7 @@
 
 ## API 调用
 
-### 标准 TTS
-
-```javascript
-const config = require('./config/models.js');
-
-async function generateVoiceover(text, voice, outputPath) {
-  const response = await fetch(`${config.mimo.baseUrl}/audio/speech`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${config.mimo.apiKey}`
-    },
-    body: JSON.stringify({
-      model: config.mimo.models.tts,
-      input: text,
-      voice: voice,
-      speed: 1.0,
-      response_format: 'wav'
-    })
-  });
-  
-  const audioBuffer = await response.arrayBuffer();
-  // 保存音频文件
-  return outputPath;
-}
-```
-
-### 声音克隆
-
-```javascript
-async function cloneVoice(text, referenceAudioPath, outputPath) {
-  const referenceBuffer = fs.readFileSync(referenceAudioPath);
-  const base64Reference = referenceBuffer.toString('base64');
-  
-  const response = await fetch(`${config.mimo.baseUrl}/audio/speech`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${config.mimo.apiKey}`
-    },
-    body: JSON.stringify({
-      model: config.mimo.models.voiceClone,
-      input: text,
-      reference_audio: base64Reference,
-      speed: 1.0,
-      response_format: 'wav'
-    })
-  });
-  
-  const audioBuffer = await response.arrayBuffer();
-  return outputPath;
-}
-```
+MIMO TTS 的**真实调用方式以 [mimo-tts-guide.md](mimo-tts-guide.md) 为准**：通过 `POST {baseUrl}/v1/chat/completions` 调用，`messages` 中 `user` 放风格指令、`assistant` 放要合成的文本，`audio.voice` 指定音色（内置音色用名字如"白桦"，克隆音色用 `data:audio/wav;base64,...`）。本指南不再重复示例代码，避免与权威文档口径不一致；调用前完整读取 mimo-tts-guide.md 和 [config/models.js](../config/models.js)。
 
 ## 语速控制
 
@@ -125,8 +73,8 @@ async function cloneVoice(text, referenceAudioPath, outputPath) {
 
 ## 输出管理
 
-- **文件命名**: `旁白_01.wav`, `旁白_02.wav`, ...
-- **存储位置**: `temp/` 目录
+- **文件命名**: 按[视频创建完整流程](video-creation-workflow.md)的统一规范，如 `分段01-旁白.wav`（Cinematic Drama 角色对白为 `节拍01-段1-<角色>.wav`）
+- **存储位置**: 当前作品的 `temp/<作品名>/` 文件夹
 - **格式**: WAV (48kHz, 16-bit, 双声道)
 
 ## 质量检查

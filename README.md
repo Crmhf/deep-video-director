@@ -157,7 +157,7 @@ director 使用六步流程创建完整视频：
 
 - **模型**：`qwen-image-flash`
 - **输出**：PNG 格式
-- **存储**：`temp/关键帧_01.png`, `关键帧_02.png`, ...
+- **存储**：`temp/<作品名>/分段01-关键帧.png`, `分段02-关键帧.png`, ...
 
 ### 步骤 4：生成分段视频
 
@@ -165,7 +165,7 @@ director 使用六步流程创建完整视频：
 
 - **模型**：`wan2.2-ti2v-5b`
 - **输出**：MP4 格式
-- **存储**：`temp/片段_01.mp4`, `片段_02.mp4`, ...
+- **存储**：`temp/<作品名>/分段01.mp4`, `分段02.mp4`, ...
 
 ### 步骤 5：生成音频
 
@@ -175,37 +175,37 @@ director 使用六步流程创建完整视频：
 - **模型**：`mimo-v2.5-tts`
 - **音色**：从内置音色库选择
 - **输出**：WAV 格式
-- **存储**：`temp/旁白_01.wav`, `旁白_02.wav`, ...
+- **存储**：`temp/<作品名>/分段01-旁白.wav`, `分段02-旁白.wav`, ...
 
 **背景音乐**：
 - **模型**：`music-2.6`
 - **输出**：MP3 格式
-- **存储**：`temp/背景音乐.mp3`
+- **存储**：`temp/<作品名>/背景音乐.mp3`
 
 ### 步骤 6：合并输出
 
-使用 FFmpeg 将所有素材合并为最终视频：
+使用 FFmpeg 将所有素材合并为最终视频（**所有生成内容统一在 `temp/<作品名>/` 文件夹内**，Prompt、关键帧、分段视频、音频与成片全部放同一处）：
 
 ```bash
 # 合并分段视频
-ffmpeg -f concat -safe 0 -i filelist.txt -c copy temp/merged_video.mp4
+ffmpeg -f concat -safe 0 -i filelist.txt -c copy temp/<作品名>/merged_video.mp4
 
 # 合并旁白音频
-ffmpeg -i "concat:旁白_01.wav|旁白_02.wav|..." -c copy temp/merged_voiceover.wav
+ffmpeg -i "concat:分段01-旁白.wav|分段02-旁白.wav|..." -c copy temp/<作品名>/merged_voiceover.wav
 
 # 混合背景音乐和旁白（背景音乐音量 20%）
 ffmpeg -i merged_voiceover.wav -i 背景音乐.mp3 \
   -filter_complex "[0:a]volume=1.0[v];[1:a]volume=0.2[m];[v][m]amix=inputs=2:duration=longest[out]" \
-  -map "[out]" temp/mixed_audio.wav
+  -map "[out]" temp/<作品名>/mixed_audio.wav
 
 # 添加字幕
-ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/video_with_subs.mp4
+ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/<作品名>/video_with_subs.mp4
 
 # 最终合并
 ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
   -c:v copy -c:a aac -b:a 192k \
   -map 0:v:0 -map 1:a:0 \
-  output/final_video.mp4
+  temp/<作品名>/<作品名>-成片.mp4
 ```
 
 ## 使用示例

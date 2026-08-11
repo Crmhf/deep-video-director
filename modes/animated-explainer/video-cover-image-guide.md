@@ -79,7 +79,7 @@
 2. 按 [关键帧生成指南](../../references/keyframe-generation-guide.md) 的比例与画幅规则，从封面要求的比例映射 `size` 参数（如 16:9 → 1024x576），prompt 中不写比例词。
 3. 需要连接人物参考图时，按实际连接顺序逐张说明参考图职责，走图生图。
 
-调用 `POST {baseUrl}/images/generations`，请求体包含 `model: qwen-image-flash`、`prompt`、`n: 1`、`size`，需要人物参考时附 `image`（参考图 base64）。下载返回图片并保存到作品封面目录。
+调用 `POST {baseUrl}/images/generations`，请求体包含 `model: qwen-image-flash`、`prompt`、`n: 1`、`size`，需要人物参考时附 `image`（参考图 base64）。图片接口返回 base64（`data[0].b64_json`），解码后保存到作品封面目录；完整请求／响应与错误处理见 [douzimi 执行 API 参考](../../tools/douzimi-api.md)。
 
 ## 下载与追踪
 

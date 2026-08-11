@@ -70,13 +70,16 @@ async function generateBackgroundMusic(prompt, duration, outputPath) {
     },
     body: JSON.stringify({
       model: config.minimax.models.music,
-      prompt: prompt,
-      duration: duration
+      lyrics: '[纯音乐]',   // 必需参数；纯音乐固定用 "[纯音乐]"，缺它会报 "lyrics is required"
+      prompt: prompt        // 音乐风格描述，纯音乐时提示词补"纯音乐，无人声"
     })
   });
   
   const data = await response.json();
-  return data.audio_url;
+  // 音乐接口返回 base64 音频（data.audio），解码后保存；完整响应见 api-usage-guide.md
+  const b64 = data.data.audio;
+  fs.writeFileSync(outputPath, Buffer.from(b64, 'base64'));
+  return outputPath;
 }
 ```
 
@@ -118,7 +121,7 @@ async function generateBackgroundMusic(prompt, duration, outputPath) {
 ## 输出管理
 
 - **文件命名**: `背景音乐.mp3`
-- **存储位置**: `temp/` 目录
+- **存储位置**: 当前作品的 `temp/<作品名>/` 文件夹
 - **格式**: MP3
 - **采样率**: 44.1kHz
 

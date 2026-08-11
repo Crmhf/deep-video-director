@@ -7,9 +7,9 @@
 ## 前置条件
 
 - **FFmpeg**: 确保已安装 FFmpeg
-- **输入文件**:
-  - 分段视频: `片段_01.mp4`, `片段_02.mp4`, ...
-  - 旁白音频: `旁白_01.wav`, `旁白_02.wav`, ...
+- **输入文件**（命名以[视频创建完整流程](video-creation-workflow.md)的统一规范为准；本指南示例沿用旧名仅作演示）:
+  - 分段视频: `分段01.mp4`, `分段02.mp4`, ...
+  - 旁白音频: `分段01-旁白.wav`, `分段02-旁白.wav`, ...
   - 背景音乐: `背景音乐.mp3`
   - 字幕文件: `字幕.srt` (可选)
 
@@ -19,9 +19,9 @@
 
 ```bash
 # 创建文件列表
-echo "file '片段_01.mp4'" > filelist.txt
-echo "file '片段_02.mp4'" >> filelist.txt
-echo "file '片段_03.mp4'" >> filelist.txt
+echo "file '分段01.mp4'" > filelist.txt
+echo "file '分段02.mp4'" >> filelist.txt
+echo "file '分段03.mp4'" >> filelist.txt
 
 # 合并视频
 ffmpeg -f concat -safe 0 -i filelist.txt -c copy 合并视频.mp4
@@ -31,7 +31,7 @@ ffmpeg -f concat -safe 0 -i filelist.txt -c copy 合并视频.mp4
 
 ```bash
 # 合并多个音频文件
-ffmpeg -i "旁白_01.wav" -i "旁白_02.wav" -i "旁白_03.wav" \
+ffmpeg -i "分段01-旁白.wav" -i "分段02-旁白.wav" -i "分段03-旁白.wav" \
   -filter_complex "[0:a][1:a][2:a]concat=n=3:v=0:a=1[outa]" \
   -map "[outa]" 合并旁白.wav
 ```
@@ -65,6 +65,29 @@ ffmpeg -i 合并视频.mp4 -i 混合音频.wav \
   最终视频.mp4
 ```
 
+## 节拍拼接（Cinematic Drama）
+
+Cinematic Drama 的每个剧情节拍由 3 个 5 秒分段分别生成，交付时先把同节拍的分段拼接回节拍，再按叙事顺序排列节拍：
+
+1. **按段序拼接同一节拍的分段**（分段已按统一命名落盘，如 `节拍03-段1.mp4`、`节拍03-段2.mp4`、`节拍03-段3.mp4`）：
+
+```bash
+# 生成该节拍的 filelist（按段序）
+ls "$WORK"/节拍03-段*.mp4 | sort > "$WORK/节拍03-filelist.txt"
+ffmpeg -f concat -safe 0 -i "$WORK/节拍03-filelist.txt" -c copy "$WORK/节拍03.mp4"
+```
+
+2. **按叙事顺序拼接全部节拍**：
+
+```bash
+ls "$WORK"/节拍*.mp4 | grep -v "节拍..-段" | sort > "$WORK/节拍-filelist.txt"
+ffmpeg -f concat -safe 0 -i "$WORK/节拍-filelist.txt" -c copy "$WORK/merged_video.mp4"
+```
+
+3. **对白与音效按分段时间轴对齐**：同节拍 3 段的对白音频按段序 concat 后再与节拍视频对齐；多角色对白来自 mimo 按角色音色生成的独立音频文件。
+
+注意：同节拍分段必须在各自生成完成后按顺序拼接，不要先混入其他节拍；跨节拍硬切即可，不需要额外转场。
+
 ## 完整合并脚本
 
 ```bash
@@ -85,12 +108,12 @@ mkdir -p "$OUTPUT_DIR"
 
 # 步骤 1: 合并分段视频
 echo "步骤 1: 合并分段视频..."
-ls "$TEMP_DIR"/片段_*.mp4 | sort | sed 's/^/file /' > "$TEMP_DIR/filelist.txt"
+ls "$TEMP_DIR"/分段*.mp4 | sort | sed 's/^/file /' > "$TEMP_DIR/filelist.txt"
 ffmpeg -f concat -safe 0 -i "$TEMP_DIR/filelist.txt" -c copy "$TEMP_DIR/merged_video.mp4"
 
 # 步骤 2: 合并旁白音频
 echo "步骤 2: 合并旁白音频..."
-AUDIO_FILES=$(ls "$TEMP_DIR"/旁白_*.wav | sort | tr '\n' '|' | sed 's/|$//')
+AUDIO_FILES=$(ls "$TEMP_DIR"/分段*-旁白.wav | sort | tr '\n' '|' | sed 's/|$//')
 ffmpeg -i "concat:$AUDIO_FILES" -c copy "$TEMP_DIR/merged_voiceover.wav"
 
 # 步骤 3: 混合背景音乐和旁白
