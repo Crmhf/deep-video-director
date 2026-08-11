@@ -65,9 +65,10 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 - [Storytime 人物形象库](modes/storytime-animation/characters/character-library.md)：仅供 Storytime 选择、保存或改编经过用户确认的常用讲述者形象；不作为其他 Mode 的默认共享人物库。
 - [内置音色库](references/reference-asset-library.md)：选择随 skill 分发的音色时读取。
 - [音色参考与音频转换指南](references/voice-reference-guide.md)：当 Mode 使用旁白、对白或稳定声音身份时读取。
+- [视频创建完整流程](references/video-creation-workflow.md)：当前唯一主流程，从需求收集到合并输出的关键帧驱动流水线。
+- [关键帧生成指南](references/keyframe-generation-guide.md)：生成关键帧时读取，包含比例与画幅规则、人物参考图接入。
 - [共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md)：编写生成片段 Prompt 时读取；它不取代 Mode 专属的内容与视觉方法。
-- [Seedance 2.0 官方提示词指南](references/official-seedance-2.0-prompt-guide.md)：使用 Seedance 时读取。
-- [Seedance 社区导演与连续性笔记](references/community-directing-notes.md)：处理循环动作、重复运镜或切镜僵硬时补充读取。
+- [导演与连续性实践笔记](references/community-directing-notes.md)：处理循环动作、重复运镜或切镜僵硬时补充读取，其中导演原则对关键帧驱动的分段视频流程同样适用。
 
 当 Mode 需要人物参考时，只为必须稳定识别的人物生成参考图，不为一次性群演生成。人物参考承担身份、相貌、比例、服装与材质职责。Animated Explainer 与 Storytime Animation 不生成或连接统一场景图、画风参考图或风格参考图；Cinematic Drama 将人物分为主角、配角和路人，主角与跨片段配角必须有人物和音色参考，路人不固定。三视图按角色重要性与制作速度选择：主角默认建议制作，重要配角按需制作，次要配角可使用单张参考。style 始终使用纯文字规则锁定，不使用抽象的统一画风参考图替代 style。
 
@@ -75,38 +76,32 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 
 ## 执行工具路由
 
-Mode 和执行工具相互独立：Mode 决定制作什么，工具文档决定如何在用户选定的平台上生成、管理和下载媒体。任意 Mode 都可在平台能力足够时选择任意已适配 CLI。
+Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定如何在选定的服务上生成、管理和下载媒体。
 
-1. 用户已指定 CLI 时，完整读取对应工具文档并使用该路径。
-2. 用户未指定时，先检查宿主项目已配置的媒体 CLI；有可用工具时向用户说明选择。
-3. 没有任何可用 CLI 时，优先建议安装 LibTV CLI，但不未经用户同意自动安装。
-4. 当前工具缺少必要能力、登录或最新文档时停止，不猜测命令，不静默切换其他平台。
+当前唯一生产执行路径为 **douzimi 关键帧流程**：qwen-image-flash 生成关键帧 → wan2.2-ti2v-5b 图生视频 → mimo TTS 旁白 → minimax 音乐 → ffmpeg 合并。比例在创建视频时确定，关键帧通过 API `size` 参数继承，分段视频从关键帧画面直接继承，不再单独使用 Seedance 参考图直连流程。
 
-当前工具文档：
-
-- **[LibTV CLI](tools/libtv-cli.md)**：当前正式维护且验证最充分的执行路径。
-- **[即梦 CLI](tools/jimeng-cli.md)**：已完成 OAuth、session、生成模式、Seedance 2.0 全能参考、异步查询与 CLI 下载的文档适配，尚未完成付费生成和完整作品的端到端实作验证。
-
-工具专属命令、模型别名、输入模式、参数映射、任务跟踪和下载规则只在对应 `tools/` 文档中维护，不在 Mode、style 或共享 references 中复制。
+1. 关键帧、分段视频、旁白、音乐的模型名与服务端点以 [config/models.js](config/models.js) 为权威来源。
+2. 服务缺少必要能力、密钥失效或返回异常时停止，不猜测命令，不静默切换其他平台。
+3. 具体请求参数以目标服务的实时 schema 为准，以当前 CLI 文档和官方文档为辅助。
 
 ## 全 Mode 共享的片段规则
 
 - 同一支作品中，相同时长片段的旁白长度应尽可能接近。模型可能按文本量动态改变语速；如果相邻片段文字量差异过大，即使视频时长相同，也会造成一段明显赶读、下一段突然放慢的节奏波动。需要容纳更多信息时，优先改稿或重新拆分片段，不依赖模型大幅加速朗读。
 - 使用 15 秒口播片段时，在语义自然和画面有足够阅读时间的前提下，尽量向约 60 个中文汉字或 30 个实际朗读英文单词靠拢，并让全片各段落在相近范围内。Animated Explainer 中文旁白仍优先落在 59–61 个汉字，只有为了语义自然完整时才放宽到 58–62 个汉字；英文 Storytime 通常保持 28–32 个单词且超过 32 个必须先缩短确认，Animated Explainer 以约 32 个英文单词作为可调整目标。
 - 任何 Mode 编写多镜头视频 Prompt 时，相邻镜头默认直接硬切，不写擦除、形变、融化或其他装饰性转场。只有连续性本身是创作重点的特殊长镜头，尤其长时间动作、追逐或打斗编排，才设计不中断的连续调度。
-- Cinematic Drama 的正式片段固定使用 Seedance 2.0 Pro、720p；不主动试用 Seedance 2.5 Pro，不主动升级 1080p。常见快节奏片段以 5 镜为起点，需要长表演、复杂动作或情绪停顿时使用 4 镜或 3 镜。
+- Cinematic Drama 的正式片段固定使用 douzimi 关键帧流程（qwen-image-flash 关键帧 + wan2.2-ti2v-5b 图生视频），不静默更换模型或升级分辨率。常见快节奏片段以 5 镜为起点，需要长表演、复杂动作或情绪停顿时使用 4 镜或 3 镜。
 
 ## 旁白驱动动画的共享生产流程
 
-以下流程当前适用于 Animated Explainer 和 Storytime Animation。各 Mode 的采集、研究、结构、写作、视觉职责和质量门槛以对应 Mode 文件为准。
+以下流程当前适用于 Animated Explainer 和 Storytime Animation，也是全 skill 统一的关键帧驱动生产路径（不再单独使用 Seedance 参考图直连流程）。各 Mode 的采集、研究、结构、写作、视觉职责和质量门槛以对应 Mode 文件为准。
 
 1. **按 Mode 完成讲稿。** 完整执行对应 Mode 的前期与写作流程，并遵循上方共享片段规则。将讲稿和拆分结果交给用户审阅；确认后立即保存为作品文档目录中的独立 `旁白.md`。
-2. **规划必要人物参考。** 完整读取人物指南，允许 Animated Explainer 没有关键人物；Storytime Animation 的讲述者默认是关键人物。按实际需要生成、确认并记录人物映射。
-3. **逐片段编写并保存 Prompt。** 完整读取当前 Mode 的专属 Prompt 指南（如果已有）、所选 style、共享视频 Prompt 指南和目标模型官方指南。每完成一个片段，立即保存为作品文档目录中的独立 Markdown 文件。
-4. **选择音色路线并只生成片段 1。** 正式生成前，读取内置音色库，明确询问用户使用已有音色还是通过片段 1 新建音色。已有音色从片段 1 起连接；新建音色的片段 1 不连接音频参考。两条路线都只先生成片段 1，交给用户确认。
-5. **锁定统一音色锚点。** 已有音色路线继续复用同一份标准化音频；新建音色路线按音色指南从已确认片段 1 建立独立音频素材。
-6. **并行生成后续片段。** 从片段 2 开始全部使用已锁定的同一音色锚点；当前片段的准确旁白仍只由当前 Prompt 决定。
-7. **确认返回并交付剪辑。** 使用选定工具文档完成任务跟踪。每个视频任务只要返回成功终态和可用资源 URL，就必须立即下载到当前作品的 `video/` 目录，不得只报告节点或任务 ID。下载后向用户返回可访问的本地文件路径；宿主支持媒体渲染时，在最终回复中直接展示可播放视频。默认只确认成功终态、可追溯 ID、资源完整性和下载成功，不主动抽帧或听写；用户明确要求或返回异常时才做针对性内容检查。任务失败或平台未返回资源 URL 时，明确说明不存在可下载文件，不伪造交付。全部片段生成后，提示用户在剪辑工具中手动拼接并轻量修剪局部废帧、片尾画面或声音毛刺。只有用户明确要求时，才由 Agent 执行自动拼接。
+2. **规划必要人物参考。** 完整读取[人物参考图指南](references/character-reference-image-guide.md)，允许 Animated Explainer 没有关键人物；Storytime Animation 的讲述者默认是关键人物。按实际需要生成、确认并记录"人物—身份职责—辨识特征—出现片段"对应表；关键人物参考图未确认前不进入关键帧生成。
+3. **整理分镜脚本。** 读取[视频创建完整流程](references/video-creation-workflow.md)，为每个片段写清配图关键词、画面、字幕与音色；比例沿用创建视频时确定的值，不重复选择。
+4. **逐片段生成关键帧。** 完整读取[关键帧生成指南](references/keyframe-generation-guide.md)。每个关键帧通过 API `size` 参数继承视频比例，prompt 中不写比例词；有关键人物时连接已确认人物参考图（图生图），并保持同一人物在全部关键帧中使用同一标签与稳定特征。每完成一个关键帧，立即保存为作品文档目录中的独立文件。
+5. **逐片段生成分段视频。** 完整读取[分段视频生成指南](references/segment-video-generation-guide.md)，以关键帧为起始画面做图生视频，写清运镜、主体动作、场景变化与氛围；与关键帧保持视觉连贯。
+6. **选择音色路线并生成音频。** 完整读取[内置音色库](references/reference-asset-library.md)与[音色参考与音频转换指南](references/voice-reference-guide.md)，明确询问用户使用已有音色还是新建音色；旁白、背景音乐按[旁白生成指南](references/voiceover-guide.md)与[背景音乐指南](references/background-music-guide.md)生成。只先生成片段 1 交给用户确认，确认后锁定统一音色锚点，再并行生成后续片段。
+7. **合并输出并交付。** 按[视频合并指南](references/video-merging-guide.md)用 ffmpeg 合并分段视频、旁白与背景音乐，添加字幕。每个视频任务只要返回成功终态和可用资源 URL，就必须立即下载到当前作品的 `video/` 目录，不得只报告节点或任务 ID。下载后向用户返回可访问的本地文件路径；宿主支持媒体渲染时，在最终回复中直接展示可播放视频。任务失败或平台未返回资源 URL 时，明确说明不存在可下载文件，不伪造交付。全部片段生成后，提示用户在剪辑工具中手动拼接并轻量修剪局部废帧、片尾画面或声音毛刺。只有用户明确要求时，才由 Agent 执行自动拼接。
 
 需要封面时读取当前 Mode 的封面指南。目前只有 [Animated Explainer 封面指南](modes/animated-explainer/video-cover-image-guide.md) 已建立专属流程；不将它默认套用到其他 Mode。
 
@@ -118,26 +113,28 @@ Mode 和执行工具相互独立：Mode 决定制作什么，工具文档决定�
 | 编写、改写或拆分 Animated Explainer 旁白 | [Animated Explainer 流程](modes/animated-explainer/workflow.md)和[旁白讲稿写作指南](modes/animated-explainer/narration-script-guide.md) |
 | 采集、改编或编写第一人称故事 | [Storytime Animation 流程](modes/storytime-animation/workflow.md) |
 | 制作 AI 电影、AI 漫剧、短剧或微电影 | [Cinematic Drama 流程](modes/cinematic-drama/workflow.md)、[视觉与声音参考资产指南](modes/cinematic-drama/reference-development-guide.md)和当前 style |
-| 编写、改写或排查 Cinematic Drama 视频 Prompt | [Cinematic Drama 流程](modes/cinematic-drama/workflow.md)、[专属视频 Prompt 指南](modes/cinematic-drama/video-prompt-guide.md)、当前 style、[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md)和目标模型官方指南 |
+| 编写、改写或排查 Cinematic Drama 视频 Prompt | [Cinematic Drama 流程](modes/cinematic-drama/workflow.md)、[专属视频 Prompt 指南](modes/cinematic-drama/video-prompt-guide.md)、当前 style 和[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md) |
 | 规划或生成人物参考 | [人物参考图指南](references/character-reference-image-guide.md)、当前 Mode 和所选 style；Storytime 另读[人物形象库](modes/storytime-animation/characters/character-library.md)，Cinematic Drama 另读[视觉与声音参考资产指南](modes/cinematic-drama/reference-development-guide.md) |
-| 编写、改写或排查视频生成 Prompt | 当前 Mode、[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md)和目标模型官方指南 |
+| 整理分镜脚本或生成关键帧 | [视频创建完整流程](references/video-creation-workflow.md)和[关键帧生成指南](references/keyframe-generation-guide.md) |
+| 生成分段视频 | [分段视频生成指南](references/segment-video-generation-guide.md)和[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md) |
+| 生成旁白、背景音乐或合并输出 | [旁白生成指南](references/voiceover-guide.md)、[背景音乐指南](references/background-music-guide.md)和[视频合并指南](references/video-merging-guide.md) |
 | 选择、建立、转换或更换音色 | [内置音色库](references/reference-asset-library.md)和[音色参考与音频转换指南](references/voice-reference-guide.md) |
 | 生成、比较、修改或质检 Animated Explainer 封面 | [Animated Explainer 封面指南](modes/animated-explainer/video-cover-image-guide.md) |
-| 安装、选择或执行媒体 CLI | 选定的 [Tool 文件](#执行工具路由) |
-
-Seedance 官方指南较长，定向排查时优先搜索：`基础公式`、`多模态参考`、`编辑视频`、`延长视频`、`定义主体`、`使用分镜时序`、`动作描述要求`、`运镜写法`、`特殊字符规范`、`音色参考不准`、`人物 ID 漂移`、`风格漂移`、`视频延长 vs 分段拼接`、`视频结尾有噪音`和`中文发音不准`。
+| 配置或校验生成服务 | [config/models.js](config/models.js) 和目标服务实时 schema |
 
 ## 共享质量门槛与失败条件
 
-进入生成前，先通过当前 Mode 的专属质量门槛和共享视频 Prompt 检查。以下任一情况存在时，不得进入后续批量生成或最终交付：
+进入生成前，先通过当前 Mode 的专属质量门槛和共享关键帧/分段视频检查。以下任一情况存在时，不得进入后续批量生成或最终交付：
 
 - 当前 Mode 尚未选定，或未完整读取对应工作流。
 - 用户要求的 Mode 尚未建立必要执行能力，但仍试图用另一 Mode 的流程伪装完成。
-- 任一必须稳定识别的人物缺少已确认人物参考，或参考素材职责、编号与实际连接顺序不一致。
-- Cinematic Drama 中任一主角或跨片段配角缺少人物参考或独立音色，计划要求的三视图未完成，换装卡未使用已确认人物参考走图生图，连续性关键场景缺少参考图，反复出现或承担关键动作的武魂／召唤物／生物／关键道具缺少参考图，当前片段遗漏实际出现的连续性资产，或正式节点不是 Seedance 2.0 Pro、720p。
+- 任一必须稳定识别的人物缺少已确认人物参考，或参考素材职责、编号与实际连接顺序不一致；关键帧生成时未连接已确认人物参考图而人物需要稳定身份。
+- 任一关键帧 prompt 中出现"9:16 竖屏"等比例词（应通过 API `size` 参数继承创建视频时确定的比例），或全部关键帧未使用同一 `size`。
+- 同一人物在关键帧之间使用了不同标签或不同稳定特征，导致形象漂移。
+- Cinematic Drama 中任一主角或跨片段配角缺少人物参考或独立音色，计划要求的三视图未完成，换装卡未使用已确认人物参考走图生图，连续性关键场景缺少参考图，反复出现或承担关键动作的武魂／召唤物／生物／关键道具缺少参考图，或当前片段遗漏实际出现的连续性资产。
 - 当前 Mode 需要统一音色，但片段 1 的音色尚未确认，或后续片段没有实际使用已锁定音色锚点。
-- 选定 CLI 缺少登录、最新能力信息、必要模型能力或可追溯任务信息。
-- 任一媒体任务未返回成功终态，或任务 ID、节点／项目 ID、资源 URL 等目标平台应提供的关键追踪信息缺失。
+- 生成服务缺少必要能力、密钥失效或返回异常。
+- 任一媒体任务未返回成功终态，或任务 ID、资源 URL 等目标平台应提供的关键追踪信息缺失。
 
 失败时保留 Mode、style、工具、模型、参数、素材映射、任务 ID、终态和 stderr 或等价日志。修正真实原因后重新执行，不静默换 Mode、style、模型或平台。
 

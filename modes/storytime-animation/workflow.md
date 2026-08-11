@@ -124,8 +124,10 @@
 开始视频 Prompt 前完整读取：
 
 - 用户已从 Storytime Animation 专属列表选择的 [style](../../SKILL.md#mode-专属-style-与共享参考资产)
+- [视频创建完整流程](../../references/video-creation-workflow.md)
+- [关键帧生成指南](../../references/keyframe-generation-guide.md)
+- [分段视频生成指南](../../references/segment-video-generation-guide.md)
 - [共享视频生成 Prompt 指南](../../references/video-generation-prompt-guide.md)
-- [Seedance 2.0 官方提示词指南](../../references/official-seedance-2.0-prompt-guide.md)
 
 对每个片段先记录：
 
@@ -161,8 +163,8 @@ Prompt 保持简洁。人物身份、所选 style、音色职责和转场规则�
 6. 将讲稿与拆分结果交给用户确认；确认后保存为作品文档目录中的 `旁白.md`，并注明 Mode 为 `storytime-animation`。
 7. 建立“人物—故事时间层—出现片段—参考状态”对应表，并按人物指南生成、确认所有必要人物参考。
 8. 为每个片段确定讲述层、重现层、事件变化、当前人物知情范围和必要连续性。
-9. 完整读取所选 style、视频提示词指南和 Seedance 官方指南，逐片段编写并保存 Prompt。
-10. 返回主 `SKILL.md` 的音色选择、片段 1 确认、音色锁定、后续片段并行生成与下载流程。
+9. 按视频创建完整流程整理分镜脚本，逐片段生成关键帧（比例通过 API `size` 参数继承，prompt 不写比例词；有关键人物时连接已确认人物参考图走图生图），再以关键帧为起始画面生成分段视频，保持人物形象、style 与音色一致。
+10. 返回主 `SKILL.md`，完成音色选择、片段 1 确认、统一音色锚点、后续片段并行生成与下载流程。
 11. 全部片段生成并下载后，提示用户使用剪辑工具手动排序和拼接，轻量修剪局部废帧、片尾约 0.1 秒可能出现的画面或声音毛刺，并检查节奏、响度和切点。除非用户明确要求，不把 Agent 自动拼接作为默认步骤。
 
 ## 质量门槛与失败条件

@@ -30,8 +30,8 @@
 | `English-Ultra-High-Pitched-Teenage-Male-v1` | 十五至十六岁英文少年男声，极高音域，明亮通透、能量充沛；表达高调自信，节奏活泼，音色接近女声边界。 | 5.061937 秒 | [English-Ultra-High-Pitched-Teenage-Male-v1.wav](../voices/English-Ultra-High-Pitched-Teenage-Male-v1.wav) | `7c0d370491146dbc9f0c60cdbaedc329e2f10790528ec678fae6d39ef2a156dd` |
 | `English-Bright-High-Pitched-Teenage-Male-v1` | 十七至十八岁英文少年男声，高音男高音音域，明亮有力；气息支撑稳定，保留清晰的少年男性胸腔共鸣，表达自信活泼。 | 5.061937 秒 | [English-Bright-High-Pitched-Teenage-Male-v1.wav](../voices/English-Bright-High-Pitched-Teenage-Male-v1.wav) | `58a33d67dafb618a8ecc7834a5c229515c9df9a562533ebecd13e59fe37b20ca` |
 
-用户选择内置音色后，通过目标平台的正式 CLI 将对应 WAV 上传到本期项目或画布，并从片段 1 起把同一份音频作为 `音频1`。平台节点只是运行时副本，不能取代本清单中的 skill 资产；当前片段的准确旁白仍只由当前 Prompt 决定。
+用户选择内置音色后，通过 mimo TTS 调用 `POST {baseUrl}/audio/speech` 并以所选音色名作为 `voice` 参数生成旁白，全部片段使用同一音色名或同一份已确认音频。清单中的 WAV 文件是音色身份与标准化的唯一权威来源；当前片段的准确旁白仍只由定稿文本决定。
 
 ## 扩充边界
 
-新生成的音色默认属于当前作品，不自动进入公开库。只有用户明确确认其可跨作品复用并纳入公开 skill 后，才把标准化音频放入顶级 `voices/`，更新本清单、哈希和对应指南。候选、失败版本、生成 Prompt、质检记录以及私有平台工作区、画布、节点和任务 ID 均保留在宿主项目，不写入本公开目录。
+新生成的音色默认属于当前作品，不自动进入公开库。只有用户明确确认其可跨作品复用并纳入公开 skill 后，才把标准化音频放入顶级 `voices/`，更新本清单、哈希和对应指南。候选、失败版本、生成 Prompt、质检记录以及私有平台任务 ID 均保留在宿主项目，不写入本公开目录。
