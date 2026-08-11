@@ -4,7 +4,7 @@
 
 本指南只维护跨 Mode 通用的视频生成 Prompt 规则：参考素材职责、人物身份、场景状态、动作、摄影、连续性、落盘和提交检查。选题、旁白结构、故事节拍、解释性画面、现实素材编排和音乐时间轴等内容以当前 [Mode](../SKILL.md#mode-选择与路由) 文件为准。
 
-使用 Seedance 时同时完整读取 [Seedance 2.0 官方提示词指南](official-seedance-2.0-prompt-guide.md)。处理循环动作、重复运镜或切镜僵硬时，再读 [社区导演实践笔记](community-directing-notes.md)。具体参数、输入限制与节点执行方式以用户选定的 [CLI 工具](../SKILL.md#执行工具路由) 文档和实时 schema 为准。
+使用视频生成模型时同时完整读取 [视频 Prompt 指南](video-prompt-guide.md)。处理循环动作、重复运镜或切镜僵硬时，再读 [社区导演实践笔记](community-directing-notes.md)。具体参数、输入限制与节点执行方式以用户选定的 [CLI 工具](../SKILL.md#执行工具路由) 文档和实时 schema 为准。
 
 ## 写作前准备
 

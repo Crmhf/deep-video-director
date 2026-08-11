@@ -1,0 +1,197 @@
+# 视频合并指南
+
+## 概述
+
+视频合并是将分段视频、旁白音频、背景音乐和字幕融合成一个完整视频的最终步骤。使用 FFmpeg 进行专业的视频处理和合并。
+
+## 前置条件
+
+- **FFmpeg**: 确保已安装 FFmpeg
+- **输入文件**:
+  - 分段视频: `片段_01.mp4`, `片段_02.mp4`, ...
+  - 旁白音频: `旁白_01.wav`, `旁白_02.wav`, ...
+  - 背景音乐: `背景音乐.mp3`
+  - 字幕文件: `字幕.srt` (可选)
+
+## 合并流程
+
+### 1. 合并分段视频
+
+```bash
+# 创建文件列表
+echo "file '片段_01.mp4'" > filelist.txt
+echo "file '片段_02.mp4'" >> filelist.txt
+echo "file '片段_03.mp4'" >> filelist.txt
+
+# 合并视频
+ffmpeg -f concat -safe 0 -i filelist.txt -c copy 合并视频.mp4
+```
+
+### 2. 合并旁白音频
+
+```bash
+# 合并多个音频文件
+ffmpeg -i "旁白_01.wav" -i "旁白_02.wav" -i "旁白_03.wav" \
+  -filter_complex "[0:a][1:a][2:a]concat=n=3:v=0:a=1[outa]" \
+  -map "[outa]" 合并旁白.wav
+```
+
+### 3. 混合背景音乐和旁白
+
+```bash
+# 背景音乐音量调整为 20%，旁白音量保持 100%
+ffmpeg -i 合并旁白.wav -i 背景音乐.mp3 \
+  -filter_complex "[0:a]volume=1.0[voice];[1:a]volume=0.2[music];[voice][music]amix=inputs=2:duration=longest[out]" \
+  -map "[out]" 混合音频.wav
+```
+
+### 4. 添加字幕
+
+```bash
+# 硬字幕（烧录到视频）
+ffmpeg -i 合并视频.mp4 -vf "subtitles=字幕.srt:force_style='FontSize=24,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2'" -c:a copy 带字幕视频.mp4
+
+# 软字幕（可关闭）
+ffmpeg -i 合并视频.mp4 -i 字幕.srt -c copy -c:s mov_text 带软字幕视频.mp4
+```
+
+### 5. 最终合并
+
+```bash
+# 将视频和混合音频合并
+ffmpeg -i 合并视频.mp4 -i 混合音频.wav \
+  -c:v copy -c:a aac -b:a 192k \
+  -map 0:v:0 -map 1:a:0 \
+  最终视频.mp4
+```
+
+## 完整合并脚本
+
+```bash
+#!/bin/bash
+
+# 视频合并脚本
+# 用法: ./merge-video.sh
+
+set -e
+
+# 配置
+TEMP_DIR="./temp"
+OUTPUT_DIR="./output"
+OUTPUT_FILE="final_video.mp4"
+
+# 创建输出目录
+mkdir -p "$OUTPUT_DIR"
+
+# 步骤 1: 合并分段视频
+echo "步骤 1: 合并分段视频..."
+ls "$TEMP_DIR"/片段_*.mp4 | sort | sed 's/^/file /' > "$TEMP_DIR/filelist.txt"
+ffmpeg -f concat -safe 0 -i "$TEMP_DIR/filelist.txt" -c copy "$TEMP_DIR/merged_video.mp4"
+
+# 步骤 2: 合并旁白音频
+echo "步骤 2: 合并旁白音频..."
+AUDIO_FILES=$(ls "$TEMP_DIR"/旁白_*.wav | sort | tr '\n' '|' | sed 's/|$//')
+ffmpeg -i "concat:$AUDIO_FILES" -c copy "$TEMP_DIR/merged_voiceover.wav"
+
+# 步骤 3: 混合背景音乐和旁白
+echo "步骤 3: 混合背景音乐和旁白..."
+ffmpeg -i "$TEMP_DIR/merged_voiceover.wav" -i "$TEMP_DIR/背景音乐.mp3" \
+  -filter_complex "[0:a]volume=1.0[voice];[1:a]volume=0.2[music];[voice][music]amix=inputs=2:duration=longest[out]" \
+  -map "[out]" "$TEMP_DIR/mixed_audio.wav"
+
+# 步骤 4: 添加字幕（如果存在）
+if [ -f "$TEMP_DIR/字幕.srt" ]; then
+  echo "步骤 4: 添加字幕..."
+  ffmpeg -i "$TEMP_DIR/merged_video.mp4" \
+    -vf "subtitles=$TEMP_DIR/字幕.srt:force_style='FontSize=24,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2'" \
+    -c:a copy "$TEMP_DIR/video_with_subs.mp4"
+  VIDEO_INPUT="$TEMP_DIR/video_with_subs.mp4"
+else
+  VIDEO_INPUT="$TEMP_DIR/merged_video.mp4"
+fi
+
+# 步骤 5: 最终合并
+echo "步骤 5: 最终合并..."
+ffmpeg -i "$VIDEO_INPUT" -i "$TEMP_DIR/mixed_audio.wav" \
+  -c:v copy -c:a aac -b:a 192k \
+  -map 0:v:0 -map 1:a:0 \
+  "$OUTPUT_DIR/$OUTPUT_FILE"
+
+echo "✅ 视频合并完成: $OUTPUT_DIR/$OUTPUT_FILE"
+```
+
+## FFmpeg 参数说明
+
+### 视频参数
+
+| 参数 | 说明 | 推荐值 |
+|------|------|--------|
+| `-c:v` | 视频编码器 | `copy` (无重编码) 或 `libx264` |
+| `-b:v` | 视频比特率 | `2M` ~ `5M` |
+| `-r` | 帧率 | `24` 或 `30` |
+| `-s` | 分辨率 | `1920x1080` 或 `1280x720` |
+
+### 音频参数
+
+| 参数 | 说明 | 推荐值 |
+|------|------|--------|
+| `-c:a` | 音频编码器 | `aac` |
+| `-b:a` | 音频比特率 | `128k` ~ `192k` |
+| `-ar` | 采样率 | `44100` 或 `48000` |
+
+### 字幕参数
+
+| 参数 | 说明 | 示例 |
+|------|------|------|
+| `FontSize` | 字体大小 | `24` |
+| `PrimaryColour` | 字体颜色 | `&H00FFFFFF` (白色) |
+| `OutlineColour` | 描边颜色 | `&H00000000` (黑色) |
+| `Outline` | 描边宽度 | `2` |
+
+## 字幕文件格式
+
+### SRT 格式
+
+```srt
+1
+00:00:01,000 --> 00:00:04,000
+这是第一段字幕
+
+2
+00:00:05,000 --> 00:00:08,000
+这是第二段字幕
+
+3
+00:00:09,000 --> 00:00:12,000
+这是第三段字幕
+```
+
+### ASS 格式
+
+```ass
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,24,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:04.00,Default,,0,0,0,,这是第一段字幕
+Dialogue: 0,0:00:05.00,0:00:08.00,Default,,0,0,0,,这是第二段字幕
+```
+
+## 常见问题
+
+### 问题 1：音视频不同步
+- **解决方案**: 确保所有片段的帧率一致，使用 `-r` 参数统一帧率
+
+### 问题 2：音量不平衡
+- **解决方案**: 调整 `volume` 滤镜的值，旁白通常比背景音乐高 6-12dB
+
+### 问题 3：字幕位置不正确
+- **解决方案**: 调整 `MarginV` 参数控制字幕垂直位置
+
+### 问题 4：视频质量下降
+- **解决方案**: 使用 `-c:v copy` 避免重编码，或使用高质量编码参数
+
+### 问题 5：文件过大
+- **解决方案**: 调整 `-b:v` 视频比特率，或使用更高效的编码器如 `libx265`

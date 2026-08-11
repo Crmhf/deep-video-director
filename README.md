@@ -14,10 +14,11 @@
 </p>
 
 <p align="center">
+  <a href="#关于-director">关于</a> ·
   <a href="#创作模式">创作模式</a> ·
-  <a href="#人物与声音">人物与声音</a> ·
-  <a href="#安装">安装</a> ·
-  <a href="#开始创作">开始创作</a>
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#视频构建流程">构建流程</a> ·
+  <a href="#使用示例">使用示例</a>
 </p>
 
 ## 关于 director
@@ -36,120 +37,352 @@ director 根据作品的叙事核心提供三种创作模式。每种模式有�
 
 把抽象概念、人物思想和知识主题转化为具体场景、人物行动与视觉隐喻。适合解释概念、机制、理论、历史事件和知识主题。
 
-<img src="./repository-assets/workflow-diagrams/animated-explainer-workflow.png" alt="Animated Explainer 制作流程：明确主题与受众、研究取舍与讲稿、关键人物参考图、逐片段视频 Prompt、确认片段 1 与音色、生成全部片段、交付剪辑" width="100%">
-
-https://github.com/user-attachments/assets/60e7e51f-8d3e-4004-a88d-f80f6f209d4d
+<img src="./repository-assets/workflow-diagrams/animated-explainer-workflow.png" alt="Animated Explainer 制作流程" width="100%">
 
 ### Storytime Animation｜故事动画
 
 让讲述者既能面对观众回看往事，也能进入事件重现，在讲述与表演之间自然切换。适合亲身经历、身边人的故事，以及明确说明经过改编或虚构的第一人称作品。
 
-<img src="./repository-assets/workflow-diagrams/storytime-animation-workflow.png" alt="Storytime Animation 制作流程：逐轮采集故事、隐私与改编边界、第一人称讲稿、讲述者形象设计、讲述层与重现层、逐片段视频 Prompt、确认片段 1 与音色、生成并交付剪辑" width="100%">
+<img src="./repository-assets/workflow-diagrams/storytime-animation-workflow.png" alt="Storytime Animation 制作流程" width="100%">
 
 ### Cinematic Drama｜剧情影像
 
 用统一的人物、场景和声音建立连续的剧情世界，让表演、对白、动作与镜头共同推动故事。适合把已有世界观、人物设定和剧本制作成 AI 电影、AI 漫剧、短剧或微电影。
 
-<img src="./repository-assets/workflow-diagrams/cinematic-drama-workflow.png" alt="Cinematic Drama 制作流程：确认剧本与情节、拆分 15 秒片段、锁定视觉风格、人物卡与角色音色、场景与道具参考、片段素材矩阵、确认代表片段、生成并交付剪辑" width="100%">
+<img src="./repository-assets/workflow-diagrams/cinematic-drama-workflow.png" alt="Cinematic Drama 制作流程" width="100%">
 
-https://github.com/user-attachments/assets/d7f23943-4fce-4c39-8815-3515fc354f87
+## 快速开始
 
-<!-- 视觉风格章节暂时隐藏，风格预览调整完成后恢复
-## 视觉风格
+### 1. 安装 Skill
 
-director 可以根据内容选择合适的视觉语言，也可以使用你提供的自定义风格描述。风格会贯穿人物造型、场景设计、材质、色彩、光影与运动方式，同时每一期的画面和镜头都会围绕具体内容重新创作。
+将本仓库克隆或复制到你的 Agent 可以读取的 skills 目录：
 
-以下是部分视觉效果：
+```bash
+# 克隆仓库
+git clone <repository-url> ~/.cc-switch/skills/deep-video-director
 
-<table>
-  <tr>
-    <td colspan="2" align="center" valign="top">
-      <a href="./repository-assets/style-previews/cinematic-3d-animation-nietzsche-16x9-v3.webp"><img src="./repository-assets/style-previews/cinematic-3d-animation-nietzsche-16x9-v3.webp" alt="电影感 3D 动画效果图" height="220"></a><br>
-      <b>电影感 3D 动画</b><br>
-      <sub>手绘质感、克制色彩与富有叙事感的电影光影</sub><br>
-      <a href="./modes/animated-explainer/styles/cinematic-3d-animation.md">查看风格详情</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="./repository-assets/style-previews/melancholic-blue-simple-line-animation.webp"><img src="./repository-assets/style-previews/melancholic-blue-simple-line-animation.webp" alt="忧郁蓝调简笔画效果图" height="220"></a><br>
-      <b>忧郁蓝调简笔画</b><br>
-      <sub>冷灰蓝纸面、笨拙铅笔线与安静内省的情绪</sub><br>
-      <a href="./modes/animated-explainer/styles/melancholic-blue-simple-line-animation.md">查看风格详情</a>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <a href="./repository-assets/style-previews/soft-colored-pencil-cute-animation.webp"><img src="./repository-assets/style-previews/soft-colored-pencil-cute-animation.webp" alt="柔和彩铅萌趣动画效果图" height="220"></a><br>
-      <b>柔和彩铅萌趣动画</b><br>
-      <sub>柔软轮廓、温暖纸纹与轻松亲切的可爱表达</sub><br>
-      <a href="./modes/animated-explainer/styles/soft-colored-pencil-cute-animation.md">查看风格详情</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="./repository-assets/style-previews/clean-line-crayon-animation.webp"><img src="./repository-assets/style-previews/clean-line-crayon-animation.webp" alt="清爽线描蜡笔动画效果图" height="220"></a><br>
-      <b>清爽线描蜡笔动画</b><br>
-      <sub>明快色块、清楚线描与清爽有序的二维世界</sub><br>
-      <a href="./modes/animated-explainer/styles/clean-line-crayon-animation.md">查看风格详情</a>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <a href="./repository-assets/style-previews/dopamine-cute-3d-animation-16x9-v2.webp"><img src="./repository-assets/style-previews/dopamine-cute-3d-animation-16x9-v2.webp" alt="多巴胺萌趣 3D 动画效果图" height="220"></a><br>
-      <b>多巴胺萌趣 3D 动画</b><br>
-      <sub>Q 弹角色、明亮配色与充满活力的画面层次</sub><br>
-      <a href="./modes/animated-explainer/styles/dopamine-cute-3d-animation.md">查看风格详情</a>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center" valign="top">
-      <a href="./repository-assets/style-previews/eastern-fantasy-male-lead.webp"><img src="./repository-assets/style-previews/eastern-fantasy-male-lead.webp" alt="东方奇幻 3D 动画电影男主人物效果图" width="49%"></a>
-      <a href="./repository-assets/style-previews/eastern-fantasy-female-lead.webp"><img src="./repository-assets/style-previews/eastern-fantasy-female-lead.webp" alt="东方奇幻 3D 动画电影女主人物效果图" width="49%"></a><br>
-      <b>东方奇幻 3D 动画电影</b><br>
-      <sub>东方人物造型、华丽国漫材质与统一的半写实 3D 光影</sub><br>
-      <a href="./modes/cinematic-drama/styles/semi-realistic-3d-chinese-animation-film.md">查看风格详情</a>
-    </td>
-  </tr>
-</table>
+# 或者直接复制
+cp -r /path/to/director ~/.cc-switch/skills/deep-video-director
+```
 
-Storytime Animation 还提供[清爽白色圆身 Storytime 动画](./modes/storytime-animation/styles/clean-white-character-storytime-animation.md)，用白色圆身二维人物、利落粗线和清楚的表演呈现轻松、亲近的个人故事。
+### 2. 配置 API Key
 
-你也可以直接描述自己想要的画面，例如"温暖的彩铅绘本""克制的黑白编辑插画"或"雨夜中的东方奇幻 3D 电影"。
--->
+director 使用多个 AI 服务来生成视频素材。首次使用前需要配置 API Key：
 
-## 人物与声音
+```bash
+# 进入配置目录
+cd ~/.cc-switch/skills/deep-video-director/config
 
-需要跨镜头稳定出现的人物，可以先建立人物形象，再进入视频制作。剧情作品还可以为主要场景、服装、道具和说话角色建立统一参考，让不同片段保持连续。
+# 复制配置模板
+cp models.sample.js models.js
 
-声音既可以从[内置音色库](./references/reference-asset-library.md)中选择，也可以从第一个片段开始创造本期专属声音。Storytime Animation 可以保持固定讲述者身份，Cinematic Drama 则可以为不同角色分别设计声音。
+# 编辑配置文件，填写真实的 API Key
+vim models.js
+```
 
-## 安装
+需要配置的服务：
 
-将本仓库克隆或复制到你的 Agent 可以读取的 skills 目录。如果你使用 Codex，也可以直接告诉它：
+| 服务 | 用途 | 获取地址 |
+|------|------|---------|
+| **MIMO** | 语音合成（TTS） | https://mimo.mi.com/ |
+| **MiniMax** | 音乐生成 | https://www.minimaxi.com/ |
+| **douzimi** | 图片/视频生成 | 联系服务管理员 |
 
-> 从 `https://github.com/s1dashu/director` 安装 `director` skill。
+> ⚠️ `models.js` 包含真实的 API Key，已被 `.gitignore` 排除，不会被提交到版本库。
 
-在 Codex 中可以使用 `$director` 显式调用；其他 Agent 请使用各自运行环境支持的 skill 调用方式。
+### 3. 准备工作目录
 
-## 开始创作
+```bash
+# 创建临时目录（用于存放中间文件）
+mkdir -p temp
 
-### 制作动画解说
+# 创建输出目录（用于存放最终视频）
+mkdir -p output
+```
 
-> 使用 `director` 创作一支两分钟动画科普视频，主题是"为什么人会拖延"。语气温柔，使用手绘风格，先和我确认讲稿与视觉方向。
+### 4. 验证配置
 
-### 制作个人故事动画
+```bash
+# 检查配置文件是否存在
+ls -la config/models.js
 
-> 使用 `director` 把这段亲身经历制作成 Storytime Animation。先和我一起整理故事细节、隐私边界和讲述者形象，再开始写稿。
+# 检查 FFmpeg 是否安装（用于视频合并）
+ffmpeg -version
+```
 
-### 制作剧情影像
+## 视频构建流程
 
-> 使用 `director` 的 Cinematic Drama Mode，把我已经定稿的这场对决制作成 AI 漫剧。先建立人物、角色声音和场景参考，再拆分剧情片段。
+director 使用六步流程创建完整视频：
 
-## 技术说明
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│ 1. 需求收集  │ →  │ 2. 分镜脚本  │ →  │ 3. 关键帧   │
+└─────────────┘    └─────────────┘    └─────────────┘
+                                              ↓
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│ 6. 最终输出  │ ←  │ 5. 音频生成  │ ←  │ 4. 视频生成  │
+└─────────────┘    └─────────────┘    └─────────────┘
+```
 
-`director` 通过 [LibTV CLI](./tools/libtv-cli.md) 完成媒体生成，同时也支持[即梦 CLI](./tools/jimeng-cli.md)。
+### 步骤 1：需求收集
+
+确定视频的基本参数：
+
+- **主题**：视频要讲述什么内容
+- **风格**：动画解说 / 故事动画 / 剧情影像
+- **比例**：9:16 竖屏 / 16:9 横屏 / 4:3 / 3:4 / 1:1
+- **时长**：短视频 (15-30秒) / 中视频 (1-3分钟) / 长视频 (3-5分钟)
+- **旁白**：是否需要，选择音色
+- **背景音乐**：是否需要，选择风格
+
+### 步骤 2：分镜脚本
+
+将视频拆分为多个 2-5 秒的分段，每个分段包含：
+
+```markdown
+## 第 N 段（起始秒-结束秒）
+
+**配图关键词**: [比例] [风格]，[主体]，[场景]，[动作]
+
+**画面**: 详细的画面描述
+
+**旁白**: 完整的旁白文本
+
+**字幕**: 从旁白提取的关键字幕
+```
+
+### 步骤 3：生成关键帧
+
+根据分镜脚本的"配图关键词"生成关键帧图片：
+
+- **模型**：`qwen-image-flash`
+- **输出**：PNG 格式
+- **存储**：`temp/关键帧_01.png`, `关键帧_02.png`, ...
+
+### 步骤 4：生成分段视频
+
+根据关键帧图片生成 2-5 秒的视频片段：
+
+- **模型**：`wan2.2-ti2v-5b`
+- **输出**：MP4 格式
+- **存储**：`temp/片段_01.mp4`, `片段_02.mp4`, ...
+
+### 步骤 5：生成音频
+
+生成旁白和背景音乐：
+
+**旁白**：
+- **模型**：`mimo-v2.5-tts`
+- **音色**：从内置音色库选择
+- **输出**：WAV 格式
+- **存储**：`temp/旁白_01.wav`, `旁白_02.wav`, ...
+
+**背景音乐**：
+- **模型**：`music-2.6`
+- **输出**：MP3 格式
+- **存储**：`temp/背景音乐.mp3`
+
+### 步骤 6：合并输出
+
+使用 FFmpeg 将所有素材合并为最终视频：
+
+```bash
+# 合并分段视频
+ffmpeg -f concat -safe 0 -i filelist.txt -c copy temp/merged_video.mp4
+
+# 合并旁白音频
+ffmpeg -i "concat:旁白_01.wav|旁白_02.wav|..." -c copy temp/merged_voiceover.wav
+
+# 混合背景音乐和旁白（背景音乐音量 20%）
+ffmpeg -i merged_voiceover.wav -i 背景音乐.mp3 \
+  -filter_complex "[0:a]volume=1.0[v];[1:a]volume=0.2[m];[v][m]amix=inputs=2:duration=longest[out]" \
+  -map "[out]" temp/mixed_audio.wav
+
+# 添加字幕
+ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/video_with_subs.mp4
+
+# 最终合并
+ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
+  -c:v copy -c:a aac -b:a 192k \
+  -map 0:v:0 -map 1:a:0 \
+  output/final_video.mp4
+```
+
+## 使用示例
+
+### 示例 1：制作动画解说
+
+```
+使用 director 创作一支两分钟动画科普视频，主题是"为什么人会拖延"。
+
+需求：
+- 风格：动画解说
+- 比例：16:9 横屏（YouTube）
+- 时长：2 分钟
+- 旁白：温厚沉稳青年男声
+- 背景音乐：温馨治愈
+
+请先和我确认讲稿与分镜脚本。
+```
+
+### 示例 2：制作个人故事
+
+```
+使用 director 把这段亲身经历制作成 Storytime Animation。
+
+故事：[在这里描述你的故事]
+
+需求：
+- 风格：故事动画
+- 比例：9:16 竖屏（抖音）
+- 时长：30 秒
+- 旁白：磁性沧桑中年男声
+- 背景音乐：悲伤抒情
+
+请先和我一起整理故事细节。
+```
+
+### 示例 3：制作剧情影像
+
+```
+使用 director 的 Cinematic Drama Mode，把这场对决制作成 AI 漫剧。
+
+剧本：[在这里粘贴你的剧本]
+
+需求：
+- 风格：剧情影像
+- 比例：16:9 横屏
+- 时长：3 分钟
+- 旁白：多角色配音
+- 背景音乐：紧张悬疑
+
+请先建立人物、角色声音和场景参考。
+```
+
+## 内置音色库
+
+director 提供 17 种内置音色，覆盖男声、女声和童声：
+
+### 男声
+
+| 音色 | 描述 | 适用场景 |
+|------|------|---------|
+| 温厚沉稳青年男声 | 22岁，中低音域，温厚有力 | 纪录片、解说 |
+| 冷硬自信青年男声 | 21岁，中低音域，冷硬紧实 | 科技解说、商务 |
+| 磁性沧桑中年男声 | 45岁，低音域，沧桑有故事 | 历史、情感故事 |
+| 慈祥睿智老年男声 | 65岁，中低音域，温润慈祥 | 哲理、人生感悟 |
+| 明亮高亢青年音 | 青年，明亮有活力 | 活力宣传、青春故事 |
+| 沉静青年男声 | 青年，沉静克制 | 文艺、内省 |
+
+### 女声
+
+| 音色 | 描述 | 适用场景 |
+|------|------|---------|
+| 清透克制年轻女声 | 18岁，中高音域，清透偏冷 | 文艺、清新 |
+| 温柔治愈成年女声 | 30岁，中低音域，温暖亲切 | 生活、情感 |
+| 灵动活泼年轻女声 | 年轻，明亮轻盈 | 活泼、青春 |
+| 冷静知性成年女声 | 35岁，中低音域，清晰冷静 | 科技、知识 |
+| 清冷疏离年轻女声 | 25岁，中高音域，疏离克制 | 高冷、神秘 |
+
+### 童声
+
+| 音色 | 描述 | 适用场景 |
+|------|------|---------|
+| 童真自然女童声 | 10岁，高音域，清脆纯净 | 童话、儿童内容 |
+| 清澈自然少年音 | 16岁，中高音域，清澈干净 | 青春、校园 |
+
+完整音色库详见 [reference-asset-library.md](./references/reference-asset-library.md)
+
+## 参考文档
+
+### 流程指南
+
+- [视频创建完整流程](./references/video-creation-workflow.md) - 六步流程详细说明
+- [关键帧生成指南](./references/keyframe-generation-guide.md) - 图片生成最佳实践
+- [分段视频生成指南](./references/segment-video-generation-guide.md) - 视频生成技巧
+- [背景音乐生成指南](./references/background-music-guide.md) - 音乐生成说明
+- [背景旁白生成指南](./references/voiceover-guide.md) - TTS 使用指南
+- [视频合并指南](./references/video-merging-guide.md) - FFmpeg 合并教程
+
+### Prompt 指南
+
+- [视频 Prompt 指南](./references/video-prompt-guide.md) - 通用 Prompt 编写规则
+- [视频生成提示指南](./references/video-generation-prompt-guide.md) - 跨模式通用规则
+- [人物参考图指南](./references/character-reference-image-guide.md) - 人物规划与参考图
+- [音色参考指南](./references/voice-reference-guide.md) - 音频转换与管理
+
+### 创作模式
+
+- [Animated Explainer](./modes/animated-explainer/) - 动画解说模式
+- [Storytime Animation](./modes/storytime-animation/) - 故事动画模式
+- [Cinematic Drama](./modes/cinematic-drama/) - 剧情影像模式
+
+## 项目结构
+
+```
+deep-video-director/
+├── config/
+│   ├── models.js          # 模型配置（真实 API Key，不提交）
+│   └── models.sample.js   # 配置模板（提交到版本库）
+├── modes/
+│   ├── animated-explainer/ # 动画解说模式
+│   ├── cinematic-drama/    # 剧情影像模式
+│   └── storytime-animation/# 故事动画模式
+├── references/
+│   ├── video-creation-workflow.md  # 完整流程指南
+│   ├── keyframe-generation-guide.md
+│   ├── segment-video-generation-guide.md
+│   ├── background-music-guide.md
+│   ├── voiceover-guide.md
+│   ├── video-merging-guide.md
+│   └── ...
+├── temp/                  # 中间文件（不提交）
+├── output/                # 最终输出（不提交）
+├── voices/                # 内置音色库
+├── SKILL.md               # Agent Skill 定义
+└── README.md              # 本文件
+```
+
+## 常见问题
+
+### Q1: 如何获取 API Key？
+
+- **MIMO**：访问 https://mimo.mi.com/ 注册并获取
+- **MiniMax**：访问 https://www.minimaxi.com/ 注册并获取
+- **douzimi**：联系服务管理员获取
+
+### Q2: models.js 和 models.sample.js 有什么区别？
+
+- `models.sample.js` 是配置模板，提交到版本库，不包含真实 Key
+- `models.js` 是真实配置，包含 API Key，被 `.gitignore` 排除
+
+### Q3: 需要安装什么依赖？
+
+- **FFmpeg**：用于视频合并
+  - macOS: `brew install ffmpeg`
+  - Ubuntu: `sudo apt install ffmpeg`
+  - Windows: `winget install Gyan.FFmpeg`
+
+### Q4: 视频比例怎么选择？
+
+| 平台 | 推荐比例 |
+|------|---------|
+| 抖音、快手、TikTok | 9:16 竖屏 |
+| YouTube、B站 | 16:9 横屏 |
+| 小红书 | 3:4 竖版 |
+| Instagram | 1:1 方形 |
+
+### Q5: 旁白音色怎么选择？
+
+- **纪录片/解说**：温厚沉稳青年男声、冷静知性成年女声
+- **情感故事**：磁性沧桑中年男声、温柔治愈成年女声
+- **活泼内容**：灵动活泼年轻女声、明亮高亢青年音
+- **儿童内容**：童真自然女童声、清澈自然少年音
 
 ## 许可证
 
 本仓库的原创内容采用 [MIT License](./LICENSE) 开源。第三方文档和外部链接内容仍遵循各自权利人的许可条款。
 
 <p align="center">
-  <strong>如果你也想和 Agent 一起导演出更好的视频，欢迎试用、分享，并为这个项目点一个 Star。</strong>
+  <strong>如果你想和 Agent 一起导演出更好的视频，欢迎试用、分享，并为这个项目点一个 Star。</strong>
 </p>
