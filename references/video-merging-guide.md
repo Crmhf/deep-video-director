@@ -172,6 +172,35 @@ echo "✅ 视频合并完成: $OUTPUT_DIR/$OUTPUT_FILE"
 | `PrimaryColour` | 字体颜色 | `&H00FFFFFF` (白色) |
 | `OutlineColour` | 描边颜色 | `&H00000000` (黑色) |
 | `Outline` | 描边宽度 | `2` |
+| `MarginV` | 距底边距离 | `120`（偏中）/ `50`（偏下）/ `10`（电影感贴近底） |
+
+### 字幕位置（推荐值）
+
+按作品类型选择合适的字幕位置：
+
+| 场景 | MarginV | 适用风格 |
+|------|---------|---------|
+| 偏中间 | `120` | Storytime Animation / 知识解说（避免遮挡主体） |
+| 偏下方 | `50` | 普通电影感（舒适） |
+| **电影感贴近底** | `10` | Cinematic Drama（参考影院字幕位置） |
+
+**已验证的电影感字幕配置（Cinematic Drama / 16:9 横版推荐）：**
+
+```bash
+ffmpeg -i merged_video.mp4 \
+  -vf "subtitles=字幕.srt:force_style='FontSize=22,FontName=Noto Sans CJK SC,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=1,BackColour=&H80000000,Shadow=0,Alignment=2,MarginV=10'" \
+  -c:v libx264 -preset fast -crf 20 \
+  video_with_subs.mp4
+```
+
+**参数说明：**
+- `FontSize=22` - 精致字号（比默认 24 略小）
+- `BorderStyle=3` - 带半透明背景框（比纯描边更精致）
+- `BackColour=&H80000000` - 50% 透明黑色背景
+- `Outline=1` - 细描边（1px）
+- `Shadow=0` - 无阴影（边框已足够）
+- `Alignment=2` - 底部居中
+- `MarginV=10` - 距底边 10 像素（约 1% 屏幕高度，不贴底有呼吸空间）
 
 ## 字幕文件格式
 
