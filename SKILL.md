@@ -1,6 +1,6 @@
 ---
 name: deep-video-director
-description: 导演并制作多类型视频，从创意、研究、剧本、视觉开发、人物与声音设计、分镜和生成 Prompt，一直推进到素材生成、任务追踪与交付。适用于 Storytime Animation、Animated Explainer 与 Cinematic Drama，三个 Mode 均已完成实际作品验证。尚未建立专属 Mode 的类型不得冒充已支持流程。
+description: 导演并制作多类型视频，从创意、研究、剧本、视觉开发、人物与声音设计、分镜和生成 Prompt，一直推进到素材生成、任务追踪与交付。适用于 Storytime Animation、Animated Explainer、Cinematic Drama 与 Classical Poem，四个 Mode 均已完成或基于源仓库验证。尚未建立专属 Mode 的类型不得冒充已支持流程。
 ---
 
 # director
@@ -11,7 +11,7 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 
 创建视频时，系统会依次询问以下核心问题：
 
-1. **视频类型**：选择 Storytime Animation、Animated Explainer 或 Cinematic Drama。
+1. **视频类型**：选择 Storytime Animation、Animated Explainer、Cinematic Drama 或 Classical Poem。
 2. **视频主题**：选择使用已有主题还是新增主题。
 3. **视频规格**：依次确认视频比例、时长、字幕、旁白和背景音乐等参数。
 
@@ -48,11 +48,12 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 - **[Storytime Animation](modes/storytime-animation/workflow.md)**（`storytime-animation`）：由第一人称讲述者与个人经历驱动，用动画重现自己、身边人或明确改编的故事。已完成首支五片段作品的生成与质量验证。
 - **[Animated Explainer](modes/animated-explainer/workflow.md)**（`animated-explainer`）：使用旁白和动画，在一支短片中讲清楚一个概念、理论、人物思想、历史事件或知识主题。这就是重构前已经完成多期实作验证的原有工作流。
 - **[Cinematic Drama](modes/cinematic-drama/workflow.md)**（`cinematic-drama`，剧情影像）：把已确认的世界观、人物设定、剧本和指定情节制作成由人物行动、对白与戏剧冲突驱动的 AI 电影、AI 漫剧、短剧或微电影。已完成端到端作品验证。
+- **[Classical Poem](modes/classical-poem/workflow.md)**（`classical-poem`，古诗词丝帛视频）：将中国古诗词按景拆分，生成无字中国画静帧，通过锁定镜头、锚点可控的局部动画呈现诗意，叠加竖排毛笔字幕与古风背景音乐。核心 workflow 与美学原则来自已完成源仓库验证的 `hbg-classical-poem-silk-video`，迁移到本 skill 后改用 douzimi 关键帧流程，待完成本 skill 内真实作品验证后标记为已验证。
 选定 Mode 后，在任何采集、研究、写作、分镜或素材规划之前完整读取对应 `workflow.md` 及其指定的专属文档。不把 Animated Explainer 的旁白结构、字数、分镜、封面或纯动画切片流程默认套用到其他 Mode。
 
 ## 当前能力与扩展边界
 
-当前只有上方列出的三个 Mode 属于已进入实现的制作能力，三者均已完成实际作品验证。音乐视频及其他尚未建立 Mode 的类型属于 `director` 的计划扩展范围，但只有建立独立 Mode、完成真实作品验证并得到用户确认后，才能标记为已验证。
+当前只有上方列出的四个 Mode 属于已进入实现的制作能力，其中 Storytime Animation、Animated Explainer 与 Cinematic Drama 已完成实际作品验证，Classical Poem 已完成源仓库验证并作为最小可行版本落地，待完成本 skill 内真实作品验证后标记为已验证。音乐视频及其他尚未建立 Mode 的类型属于 `director` 的计划扩展范围，但只有建立独立 Mode、完成真实作品验证并得到用户确认后，才能标记为已验证。
 
 用户要求尚未建立专属 Mode 的视频类型时，明确说明当前缺少该类型的专属工作流；可以与用户共同定义目标、输入、叙事结构、素材策略、质量门槛和验证作品，但不得静默套用 Animated Explainer 或 Storytime Animation。新增 Mode 应放入 `modes/<mode>/`，把类型专属流程、style 和 Prompt 方法留在该 Mode 内；只有真正跨类型复用的能力才提升到 `references/`。
 
@@ -80,6 +81,13 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 
 - [半写实 3D 国产动画电影](modes/cinematic-drama/styles/semi-realistic-3d-chinese-animation-film.md)
 - [半写实东方奇幻暗黑 3D 电影](modes/cinematic-drama/styles/semi-realistic-eastern-dark-fantasy-3d-film.md)
+
+**Classical Poem**
+
+- [水墨卷轴动画](modes/classical-poem/styles/ink-wash-scroll-animation.md)
+- [工笔花鸟古诗](modes/classical-poem/styles/gongbi-classical-poem.md)
+- [青绿山水古诗](modes/classical-poem/styles/blue-green-landscape-poem.md)
+- [宣纸书法动画](modes/classical-poem/styles/calligraphy-paper-animation.md)
 
 用户未指定 style 时，只展示当前 Mode 的内置或候选选项并等待选择，不设置静默默认值；自定义文字 style 与该 Mode 的内置 style 具有同等优先级。style 只定义跨作品稳定的媒介、材质、线条、造型、色彩和运动语言，不是固定 Prompt、场景或镜头模板。候选 style 必须明确验证状态，样片经用户确认后才可标记为已验证。
 
@@ -138,15 +146,18 @@ Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定�
 | 选择 Mode，或开始采集、研究、写作、分镜与制作 | 当前选定的 [Mode 文件](#mode-选择与路由) |
 | 确认视频规格参数 | [视频创作参数采集](#视频创作参数采集) |
 | 编写、改写或拆分 Animated Explainer 旁白 | [Animated Explainer 流程](modes/animated-explainer/workflow.md)和[旁白讲稿写作指南](modes/animated-explainer/narration-script-guide.md) |
+| 编写、改写或拆分 Classical Poem 朗诵/解说文案 | [Classical Poem 流程](modes/classical-poem/workflow.md)和[朗诵/解说文案写作指南](modes/classical-poem/recitation-script-guide.md) |
 | 采集、改编或编写第一人称故事 | [Storytime Animation 流程](modes/storytime-animation/workflow.md) |
 | 制作 AI 电影、AI 漫剧、短剧或微电影 | [Cinematic Drama 流程](modes/cinematic-drama/workflow.md)、[视觉与声音参考资产指南](modes/cinematic-drama/reference-development-guide.md)和当前 style |
 | 编写、改写或排查 Cinematic Drama 视频 Prompt | [Cinematic Drama 流程](modes/cinematic-drama/workflow.md)、[专属视频 Prompt 指南](modes/cinematic-drama/video-prompt-guide.md)、当前 style 和[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md) |
+| 编写、改写或排查 Classical Poem 视频 Prompt | [Classical Poem 流程](modes/classical-poem/workflow.md)、[专属视频 Prompt 指南](modes/classical-poem/video-prompt-guide.md)、当前 style 和[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md) |
 | 规划或生成人物参考 | [人物参考图指南](references/character-reference-image-guide.md)、当前 Mode 和所选 style；Storytime 另读[人物形象库](modes/storytime-animation/characters/character-library.md)，Cinematic Drama 另读[视觉与声音参考资产指南](modes/cinematic-drama/reference-development-guide.md) |
 | 整理分镜脚本或生成关键帧 | [视频创建完整流程](references/video-creation-workflow.md)和[关键帧生成指南](references/keyframe-generation-guide.md) |
 | 生成分段视频 | [分段视频生成指南](references/segment-video-generation-guide.md)和[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md) |
 | 生成旁白、背景音乐或合并输出 | [旁白生成指南](references/voiceover-guide.md)、[背景音乐指南](references/background-music-guide.md)和[视频合并指南](references/video-merging-guide.md) |
 | 选择、建立、转换或更换音色 | [内置音色库](references/reference-asset-library.md)和[音色参考与音频转换指南](references/voice-reference-guide.md) |
 | 生成、比较、修改或质检 Animated Explainer 封面 | [Animated Explainer 封面指南](modes/animated-explainer/video-cover-image-guide.md) |
+| 生成、比较、修改或质检 Classical Poem 封面 | [Classical Poem 封面指南](modes/classical-poem/video-cover-image-guide.md) |
 | 配置或校验生成服务 | [config/models.js](config/models.js) 和目标服务实时 schema |
 
 ## 共享质量门槛与失败条件

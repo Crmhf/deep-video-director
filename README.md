@@ -31,7 +31,7 @@
 
 ## 创作模式
 
-director 根据作品的叙事核心提供三种创作模式。每种模式有独立的内容结构、视觉方法和制作流程。
+director 根据作品的叙事核心提供四种创作模式。每种模式有独立的内容结构、视觉方法和制作流程。
 
 ### Animated Explainer｜动画解说
 
@@ -50,6 +50,12 @@ director 根据作品的叙事核心提供三种创作模式。每种模式有�
 用统一的人物、场景和声音建立连续的剧情世界，让表演、对白、动作与镜头共同推动故事。适合把已有世界观、人物设定和剧本制作成 AI 电影、AI 漫剧、短剧或微电影。
 
 <img src="./repository-assets/workflow-diagrams/cinematic-drama-workflow.png" alt="Cinematic Drama 制作流程" width="100%">
+
+### Classical Poem｜古诗词丝帛视频
+
+将中国古诗词按景拆分，生成无字中国画静帧，通过锁定镜头、锚点可控的局部动画呈现诗意，叠加竖排毛笔字幕与古风背景音乐。适合把唐诗、宋词、古文等古典文本转化为具有水墨、工笔、青绿或宣纸书法美学的动态视频。
+
+<!-- 待补充 workflow 图示 -->
 
 ## 快速开始
 
@@ -262,6 +268,22 @@ ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
 请先建立人物、角色声音和场景参考。
 ```
 
+### 示例 4：制作古诗词视频
+
+```
+使用 director 的 Classical Poem Mode，把白居易的《钱塘湖春行》制作成古诗词丝帛视频。
+
+需求：
+- 风格：古诗词丝帛视频
+- 画风流派：水墨卷轴
+- 比例：9:16 竖屏
+- 时长：约 1 分钟
+- 旁白：温润沉稳青年男声朗诵原诗
+- 背景音乐：古风国乐，笛子主旋律
+
+请先和我确认诗句分组、分镜脚本与画面风格。
+```
+
 ## 内置音色库
 
 director 提供 17 种内置音色，覆盖男声、女声、童声和英文音色。**唯一权威清单在 [reference-asset-library.md](./references/reference-asset-library.md)**（含稳定标识、声音描述、时长、文件路径与 SHA-256），本处不再重复维护音色表。新增或修改音色只更新该文件，避免多份清单不同步。
@@ -289,6 +311,7 @@ director 提供 17 种内置音色，覆盖男声、女声、童声和英文音�
 - [Animated Explainer](./modes/animated-explainer/) - 动画解说模式
 - [Storytime Animation](./modes/storytime-animation/) - 故事动画模式
 - [Cinematic Drama](./modes/cinematic-drama/) - 剧情影像模式
+- [Classical Poem](./modes/classical-poem/) - 古诗词丝帛视频模式
 
 ## 项目结构
 
@@ -300,6 +323,7 @@ deep-video-director/
 ├── modes/
 │   ├── animated-explainer/ # 动画解说模式
 │   ├── cinematic-drama/    # 剧情影像模式
+│   ├── classical-poem/     # 古诗词丝帛视频模式
 │   └── storytime-animation/# 故事动画模式
 ├── references/
 │   ├── video-creation-workflow.md  # 完整流程指南
