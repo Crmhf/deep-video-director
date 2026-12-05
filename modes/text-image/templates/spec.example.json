@@ -1,0 +1,37 @@
+{
+  "work": "示例作品",
+  "layout": "L3",
+  "canvas": {
+    "ratio": "9:16",
+    "width": 720,
+    "height": 1280,
+    "fps": 30
+  },
+  "duration": 11,
+  "text": {
+    "brand": null,
+    "title": "得失随缘去，心宽岁月宁",
+    "body": "人生胜负，不在一时风光，贵在长久安稳的心态",
+    "quote": "得失皆随缘，\n心宽人自安",
+    "sign": "@青之木了"
+  },
+  "brand_image": null,
+  "background": {
+    "type": "video",
+    "path": "背景.mp4",
+    "still_zoom": false,
+    "zoom_to": 1.08
+  },
+  "bgm": {
+    "path": null,
+    "volume": 0.25
+  },
+  "fade": {
+    "video_in": 0.5,
+    "video_out": 0.8,
+    "audio_in": 1.5,
+    "audio_out": 2
+  },
+  "overrides": {},
+  "output": ""
+}

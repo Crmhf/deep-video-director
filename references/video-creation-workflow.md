@@ -2,7 +2,7 @@
 
 ## 概述
 
-本文档是 deep-video-director 的关键帧驱动制作流程（当前唯一主流程）：从零开始创建一个完整视频的六个步骤，涵盖从主题规划到最终输出的全流程。视频生成通过 douzimi 关键帧（qwen-image-flash）＋ 图生视频（wan2.2-ti2v-5b）完成，不再单独使用 Seedance 参考图直连流程。
+本文档是 deep-video-director 的关键帧驱动制作流程（当前唯一主流程）：从零开始创建一个完整视频的六个步骤，涵盖从主题规划到最终输出的全流程。视频生成通过 MiniMax-H3-Image 关键帧 ＋ **本机 vLLM-Omni 图生视频**（wan2.2-ti2v-5b，`config.videoLocal`）完成，不再单独使用 Seedance 参考图直连流程。
 
 ## 流程总览
 
@@ -12,51 +12,56 @@
 
 ## 作品目录结构与文件命名（统一规范）
 
-**过程内容**统一收敛到 `temp/<作品名>/` 文件夹内；**最终构建的成片 mp4** 统一写入 `output/<作品名>/`（每次构建一个版本文件）。每支作品两个同名文件夹，过程与成片分开；其他指南中的命名示例均以此节为权威。
+产物落在**外部按日期分组的目录**里，不写进 skill 源码树。**过程内容**统一收敛到 `<videoRoot>/<YYYYMMDD>/<作品名>/temp/`，并按素材类型分子目录；**最终构建的成片 mp4** 写入 `<videoRoot>/<YYYYMMDD>/<作品名>/`（每次构建一个版本文件）。`videoRoot` 是本机绝对路径，见 `config/paths.json`（Node 侧 `config/paths.js`，Python 侧 `config/paths.py`，读同一份 JSON）。其他指南中的命名示例均以此节为权威。
 
 ```
-temp/<作品名>/              # 过程内容（Prompt、关键帧、分段视频、旁白、音乐、合并中间产物）
-├── 分段01.md               # 分段 Prompt（讲稿旁白.md、人物清单也放这里）
-├── 分段01-关键帧.png
-├── 分段01.mp4
-├── 分段01-旁白.wav
-├── 背景音乐.mp3
-└── merged_video.mp4        # 合并中间产物
-
-output/<作品名>/            # 最终构建的成片（每次构建新增一个版本，不覆盖）
-├── <作品名>-成片-v1.mp4
-├── <作品名>-成片-v2.mp4
-└── ...
+<videoRoot>/<YYYYMMDD>/<作品名>/
+├── temp/                   # 过程内容，按素材类型分目录
+│   ├── images/             # 关键帧 PNG
+│   │   └── 分段01-关键帧.png
+│   ├── videos/             # 分段 MP4
+│   │   └── 分段01.mp4
+│   ├── audio/              # 旁白 WAV + 背景音乐 MP3
+│   │   ├── 分段01-旁白.wav
+│   │   └── 背景音乐.mp3
+│   ├── subtitles/          # SRT 字幕
+│   │   └── 字幕.srt
+│   ├── docs/               # 分段 Prompt、讲稿、人物清单等 Markdown
+│   │   └── 分段01.md
+│   └── 合并视频.mp4        # 合并中间产物
+└── <作品名>-成片-v1.mp4     # 最终构建的成片（每次构建新增一个版本，不覆盖）
 ```
 
 ### 命名（旁白驱动动画：Animated Explainer / Storytime）
 
 分段编号 NN 从 01 起两位补零；旁白子句、关键帧、分段视频、旁白音频编号一一对齐：
 
-- Prompt：`分段NN.md`
-- 关键帧：`分段NN-关键帧.png`
-- 分段视频：`分段NN.mp4`
-- 旁白音频：`分段NN-旁白.wav`
-- 背景音乐：`背景音乐.mp3`
+- Prompt：`docs/分段NN.md`
+- 关键帧：`images/分段NN-关键帧.png`
+- 分段视频：`videos/分段NN.mp4`
+- 旁白音频：`audio/分段NN-旁白.wav`
+- 背景音乐：`audio/背景音乐.mp3`
+- 字幕：`subtitles/字幕.srt`
 - 最终成片：`<作品名>-成片-vN.mp4`（vN 为构建版本号，每次构建递增，从 v1 起）
 
 ### 命名（Cinematic Drama）
 
 编号为「节拍-段」双层，节拍 NN、段 M（两位补零）：
 
-- Prompt：`节拍NN-段M.md`
-- 关键帧：`节拍NN-段M-关键帧.png`
-- 分段视频：`节拍NN-段M.mp4`
-- 节拍成片：`节拍NN.mp4`（节拍拼接属于过程内容，放 temp）
-- 角色对白音频：`节拍NN-段M-<角色>.wav`
+- Prompt：`docs/节拍NN-段M.md`
+- 关键帧：`images/节拍NN-段M-关键帧.png`
+- 分段视频：`videos/节拍NN-段M.mp4`
+- 节拍成片：`videos/节拍NN.mp4`（节拍拼接属于过程内容，放 temp）
+- 角色对白音频：`audio/节拍NN-段M-<角色>.wav`
 - 最终成片：`<作品名>-成片-vN.mp4`
 
 ### 原则
 
 - 编号从 01 起两位补零；缺失、中断或重复编号时先修正再进入生成。
-- **过程内容只写入 `temp/<作品名>/`**，不把中间素材、Prompt 或节拍拼接写到其他目录；合并中间产物可留在 temp 同一文件夹。
-- **每次构建的最终成片写入 `output/<作品名>/`**，文件名带构建版本号（v1、v2…），每次构建新增文件，不覆盖旧版本，保留每次构建的可追溯性。
+- **过程内容只写入 `<作品名>/temp/`**，不把中间素材、Prompt 或节拍拼接写到其他目录；合并中间产物可留在 temp 同一文件夹。
+- **每次构建的最终成片写入 `<作品名>/`**，文件名带构建版本号（v1、v2…），每次构建新增文件，不覆盖旧版本，保留每次构建的可追溯性。
 - Prompt 文件与对应素材使用同一分段编号（`分段01.md` ↔ `分段01-关键帧.png` ↔ `分段01.mp4` ↔ `分段01-旁白.wav`）。
+- **不要往 skill 源码目录写产物**：`temp/` 与 `output/` 不再是落点。
 
 ## 第一步：创建视频 - 需求收集
 
@@ -75,6 +80,10 @@ output/<作品名>/            # 最终构建的成片（每次构建新增一�
 - **Animated Explainer**: 动画解说风格
 - **Cinematic Drama**: 电影剧情风格
 - **Storytime Animation**: 故事动画风格
+- **Classical Poem**: 古诗词丝帛视频风格
+- **Text-Image**: 图文视频风格（写实风景 + 分层文字 + BGM，无旁白；尚未完成真实作品验证）
+
+各 Mode 的采集项与流程不同：Text-Image 不采集字幕与旁白，改为采集文案、布局、背景来源与署名，完整流程见 `modes/text-image/workflow.md`。
 
 ### 1.3 视频比例
 
@@ -82,11 +91,13 @@ output/<作品名>/            # 最终构建的成片（每次构建新增一�
 
 | 比例 | 尺寸 | 适用平台 |
 |------|------|---------|
-| 9:16 | 576x1024 | 抖音、快手、TikTok |
-| 16:9 | 1024x576 | YouTube、B站 |
-| 4:3 | 768x576 | 传统视频 |
-| 3:4 | 576x768 | 小红书 |
-| 1:1 | 576x576 | Instagram |
+| 9:16 | 720x1280 | 抖音、快手、TikTok |
+| 16:9 | 1280x720 | YouTube、B站 |
+| 4:3 | 1024x768 | 传统视频 |
+| 3:4 | 768x1024 | 小红书 |
+| 1:1 | 1024x1024 | Instagram |
+
+> 尺寸必须落在 MiniMax 图片接口的面积区间 **655,360 ~ 20,000,000 像素**内。旧值 `576x1024`（589,824）会被拒绝，不要再用。权威映射见 [关键帧生成指南](keyframe-generation-guide.md)。
 
 > 比例一旦确定，后续所有关键帧的 `size` 参数与分段视频节点全部继承此值，不再重复选择。关键帧 prompt 中不出现任何比例词（会诱发手机边框），比例只通过 API `size` 参数传递，映射见 [关键帧生成指南](keyframe-generation-guide.md)。
 
@@ -201,7 +212,7 @@ output/<作品名>/            # 最终构建的成片（每次构建新增一�
 - 读取分镜脚本中的"配图关键词"
 - **先完成人物规划**：按 [人物参考图指南](character-reference-image-guide.md) 建立全片人物清单，为每个关键人物生成独立参考图并交用户确认；人物清单未确认前不生成关键帧
 - 确保所有分镜的风格描述一致
-- 从第一步确定的视频比例映射出统一 `size` 参数（9:16 → 576x1024，映射见 [关键帧生成指南](keyframe-generation-guide.md)）
+- 从第一步确定的视频比例映射出统一 `size` 参数（9:16 → 720x1280，映射见 [关键帧生成指南](keyframe-generation-guide.md)）
 
 ### 3.2 生成流程
 
@@ -215,8 +226,8 @@ for (const segment of storyboard) {
   const keyframe = await generateKeyframe({
     prompt: segment.imageKeyword,
     refImage: segment.refImages, // 本片段需要的关键人物参考图（无关键人物时省略）
-    size: videoSizes[videoRatio], // 如 '9:16' → '576x1024'
-    outputPath: `temp/<作品名>/分段${segment.number}-关键帧.png`
+    size: videoSizes[videoRatio], // 如 '9:16' → '720x1280'
+    outputPath: `<作品名>/temp/images/分段${segment.number}-关键帧.png`
   });
 }
 ```
@@ -232,26 +243,31 @@ for (const segment of storyboard) {
 
 ### 4.1 准备工作
 
-- 关键帧图片已生成
+- 关键帧图片已生成（`temp/images/`）
 - 准备运动描述
+- **确认本地视频服务在跑**：`docker ps | grep vllmomni11446`。该容器 `restart: "no"`，整机重启后不会自动拉起；没起时先 `cd /home/cfcloud/webapp/docker/vllmomni11446 && docker compose up -d`。
 
 ### 4.2 生成流程
 
 ```javascript
+const paths = require('../config/paths.js');   // 统一路径解析
+
 // 遍历每个分段
 for (const segment of storyboard) {
   // 读取关键帧图片
-  const keyframePath = `temp/<作品名>/分段${segment.number}-关键帧.png`;
-  
-  // 生成分段视频
+  const keyframePath = paths.materialDir(work, 'images') + `/分段${segment.number}-关键帧.png`;
+
+  // 生成分段视频（本地服务：POST {videoLocal.baseUrl}/videos）
   const video = await generateSegmentVideo({
     image: keyframePath,
     prompt: segment.motionDescription,
     duration: segment.duration,
-    outputPath: `temp/<作品名>/分段${segment.number}.mp4`
+    outputPath: paths.materialDir(work, 'videos') + `/分段${segment.number}.mp4`
   });
 }
 ```
+
+完整的提交／轮询／下载实现见 `scripts/classical-poem/generate-videos.js`，API 契约见 [执行 API 参考](../tools/douzimi-api.md)。
 
 ### 4.3 运镜描述
 
@@ -265,6 +281,8 @@ for (const segment of storyboard) {
 ### 5.1 生成旁白
 
 ```javascript
+const paths = require('../config/paths.js');
+
 // 遍历每个分段
 for (const segment of storyboard) {
   // 生成旁白音频
@@ -272,7 +290,7 @@ for (const segment of storyboard) {
     text: segment.voiceover,
     voice: selectedVoice,
     speed: voiceSpeed,
-    outputPath: `temp/<作品名>/分段${segment.number}-旁白.wav`
+    outputPath: paths.materialDir(work, 'audio') + `/分段${segment.number}-旁白.wav`
   });
 }
 ```
@@ -280,11 +298,13 @@ for (const segment of storyboard) {
 ### 5.2 生成背景音乐
 
 ```javascript
-// 生成背景音乐
+const paths = require('../config/paths.js');
+
+// 生成背景音乐（未配置生成服务时由用户把文件放到 temp/audio/背景音乐.mp3）
 const music = await generateBackgroundMusic({
   prompt: musicDescription,
   duration: totalDuration,
-  outputPath: 'temp/<作品名>/背景音乐.mp3'
+  outputPath: paths.materialDir(work, 'audio') + '/背景音乐.mp3'
 });
 ```
 
@@ -299,28 +319,31 @@ const music = await generateBackgroundMusic({
 ### 6.1 合并流程
 
 ```bash
-# 过程内容统一在 temp/<作品名>/ 下，最终成片写入 output/<作品名>/（命名规范见"作品目录结构与文件命名"）
+# 过程内容统一在 <作品名>/temp/ 下，最终成片写入 <作品名>/（命名规范见"作品目录结构与文件命名"）
+# 下面用 WORK=<作品名> TEMP=$WORK/temp 表示；实际路径由 config/paths.js / config/paths.py 给出
+
 # 1. 合并分段视频
-ffmpeg -f concat -safe 0 -i filelist.txt -c copy temp/<作品名>/merged_video.mp4
+ls "$TEMP"/videos/分段*.mp4 | sort > "$TEMP/video-list.txt"
+ffmpeg -f concat -safe 0 -i "$TEMP/video-list.txt" -c copy "$TEMP/合并视频.mp4"
 
 # 2. 合并旁白音频
-ffmpeg -i "concat:分段01-旁白.wav|分段02-旁白.wav|..." -c copy temp/<作品名>/merged_voiceover.wav
+AUDIO_FILES=$(ls "$TEMP"/audio/分段*-旁白.wav | sort)
+ffmpeg -i "concat:$AUDIO_FILES" -c copy "$TEMP/合并旁白.wav"
 
 # 3. 混合背景音乐和旁白
-ffmpeg -i merged_voiceover.wav -i 背景音乐.mp3 \
-  -filter_complex "[0:a]volume=1.0[voice];[1:a]volume=0.2[music];[voice][music]amix=inputs=2:duration=longest[out]" \
-  -map "[out]" temp/<作品名>/mixed_audio.wav
+ffmpeg -i "$TEMP/合并旁白.wav" -i "$TEMP/audio/背景音乐.mp3" \
+  -filter_complex "[0:a]volume=1.0[voice];[1:a]aloop=loop=-1:size=2e+09,atrim=0:<总时长>,volume=0.2[music];[voice][music]amix=inputs=2:duration=longest[out]" \
+  -map "[out]" "$TEMP/混合音频.wav"
 
-# 4. 添加字幕
-ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/<作品名>/video_with_subs.mp4
+# 4. 合并音视频
+ffmpeg -i "$TEMP/合并视频.mp4" -i "$TEMP/混合音频.wav" \
+  -c:v copy -c:a aac -b:a 192k -ar 44100 -ac 2 -shortest "$TEMP/合并音视频.mp4"
 
-# 5. 最终合并：成片输出到 output/<作品名>/，每次构建递增版本号（v1、v2…），不覆盖旧版本
-mkdir -p "output/<作品名>"
-BUILD_N=$(( $(ls output/<作品名>/<作品名>-成片-*.mp4 2>/dev/null | wc -l) + 1 ))
-ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
-  -c:v copy -c:a aac -b:a 192k \
-  -map 0:v:0 -map 1:a:0 \
-  "output/<作品名>/<作品名>-成片-v${BUILD_N}.mp4"
+# 5. 烧录字幕，成片输出到 <作品名>/，每次构建递增版本号（v1、v2…），不覆盖旧版本
+BUILD_N=$(( $(ls "$WORK"/<作品名>-成片-*.mp4 2>/dev/null | wc -l) + 1 ))
+ffmpeg -i "$TEMP/合并音视频.mp4" -vf "subtitles='$TEMP/subtitles/字幕.srt':charenc=UTF-8" \
+  -c:v libx264 -preset fast -crf 20 -c:a copy -r 30 \
+  "$WORK/<作品名>-成片-v${BUILD_N}.mp4"
 ```
 
 ### 6.2 输出规格
@@ -380,10 +403,12 @@ ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
 
 | 用途 | 服务 | 模型 |
 |------|------|------|
-| 图片生成 | douzimi | qwen-image-flash |
-| 视频生成 | douzimi | wan2.2-ti2v-5b |
-| 语音合成 | mimo | mimo-v2.5-tts |
-| 音乐生成 | minimax | music-2.6 |
+| 图片生成 | MiniMax 图片 | MiniMax-H3-Image |
+| 视频生成 | **本地视频服务**（`config.videoLocal`，本机 vLLM-Omni） | wan2.2-ti2v-5b |
+| 语音合成 | mimo（主）/ MiniMax 同步语音合成（降级） | mimo-v2.5-tts / speech-2.8-hd、speech-2.8-turbo |
+| 语音转文字 | mimo（主）/ MiniMax asr-1.0（不确定时交叉复核） | mimo-v2.5-asr / asr-1.0 |
+| 文本 / 视觉 | douzimi 网关 | qwen3.8-27b / qwen3.5-9b / qwen3vl-8b |
+| 音乐生成 | — | 未配置服务，由用户提供音频 |
 
 ### 参考文档
 

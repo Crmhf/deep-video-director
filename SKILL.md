@@ -1,6 +1,6 @@
 ---
 name: deep-video-director
-description: 导演并制作多类型视频，从创意、研究、剧本、视觉开发、人物与声音设计、分镜和生成 Prompt，一直推进到素材生成、任务追踪与交付。适用于 Storytime Animation、Animated Explainer、Cinematic Drama 与 Classical Poem，四个 Mode 均已完成或基于源仓库验证。尚未建立专属 Mode 的类型不得冒充已支持流程。
+description: 导演并制作多类型视频，从创意、研究、剧本、视觉开发、人物与声音设计、分镜和生成 Prompt，一直推进到素材生成、任务追踪与交付。适用于 Storytime Animation、Animated Explainer、Cinematic Drama、Classical Poem 与 Text-Image；前四个 Mode 已完成实际作品或源仓库验证，Text-Image 为文档加脚本的最小可行版本，尚未完成真实作品验证。尚未建立专属 Mode 的类型不得冒充已支持流程。
 ---
 
 # director
@@ -11,7 +11,7 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 
 创建视频时，系统会依次询问以下核心问题：
 
-1. **视频类型**：选择 Storytime Animation、Animated Explainer、Cinematic Drama 或 Classical Poem。
+1. **视频类型**：选择 Storytime Animation、Animated Explainer、Cinematic Drama、Classical Poem 或 Text-Image。
 2. **视频主题**：选择使用已有主题还是新增主题。
 3. **视频规格**：依次确认视频比例、时长、字幕、旁白和背景音乐等参数。
 
@@ -29,6 +29,8 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 
 用户已指定 Mode 时直接使用。未指定时，根据视频的核心驱动力推荐；无法判断时再询问作品主要由个人经历、知识解释、现实证据，还是人物行动与戏剧冲突驱动。不要因为当前已实现的 Mode 以旁白驱动为主，就把所有视频默认解释成动画解说。
 
+**图文视频优选 Text-Image。** 用户说「图文视频」「图文」「文字视频」「语录视频」，或明确要「风景/实拍背景 + 文字排版 + 配乐、不要旁白」时，直接路由到 `text-image`，不要套用 Animated Explainer 的旁白结构或 Classical Poem 的竖排毛笔字幕。只有当用户同时要求旁白逐句配画面时，才回到 Animated Explainer。
+
 ## 视频创作参数采集
 
 创建视频时，需要收集以下参数：
@@ -43,17 +45,26 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 3. **视频长度**：询问用户期望的视频时长（如 15秒、30秒、1分钟、3分钟等）。
 4. **字幕需求**：询问用户是否需要字幕，以及字幕的样式要求（如：无字幕、白色字幕、带背景字幕、自定义样式等）。
 5. **旁白需求**：询问用户是否需要旁白，以及音色偏好（如：使用内置音色、新建音色、无旁白等）。
-6. **背景音乐**：询问用户是否需要背景音乐，以及音乐风格偏好（如：无背景音乐、轻快、舒缓、紧张、史诗感等）。
+6. **背景音乐**：询问用户是否需要背景音乐，以及音乐风格偏好（如：无背景音乐、轻快、舒缓、紧张、史诗感等）。需要时由用户提供音频文件，本 skill 不配置音乐生成服务。
+
+**Text-Image 的采集项不同**：不采集字幕与旁白（该 Mode 没有这两层），改为采集文案、布局（可交给决策脚本自动选）、比例、时长、背景来源、署名与是否需要分阶段出现。完整清单见 [Text-Image workflow](modes/text-image/workflow.md)。
 
 - **[Storytime Animation](modes/storytime-animation/workflow.md)**（`storytime-animation`）：由第一人称讲述者与个人经历驱动，用动画重现自己、身边人或明确改编的故事。已完成首支五片段作品的生成与质量验证。
 - **[Animated Explainer](modes/animated-explainer/workflow.md)**（`animated-explainer`）：使用旁白和动画，在一支短片中讲清楚一个概念、理论、人物思想、历史事件或知识主题。这就是重构前已经完成多期实作验证的原有工作流。
 - **[Cinematic Drama](modes/cinematic-drama/workflow.md)**（`cinematic-drama`，剧情影像）：把已确认的世界观、人物设定、剧本和指定情节制作成由人物行动、对白与戏剧冲突驱动的 AI 电影、AI 漫剧、短剧或微电影。已完成端到端作品验证。
-- **[Classical Poem](modes/classical-poem/workflow.md)**（`classical-poem`，古诗词丝帛视频）：将中国古诗词按景拆分，生成无字中国画静帧，通过锁定镜头、锚点可控的局部动画呈现诗意，叠加竖排毛笔字幕与古风背景音乐。核心 workflow 与美学原则来自已完成源仓库验证的 `hbg-classical-poem-silk-video`，迁移到本 skill 后改用 douzimi 关键帧流程，待完成本 skill 内真实作品验证后标记为已验证。
+- **[Classical Poem](modes/classical-poem/workflow.md)**（`classical-poem`，古诗词丝帛视频）：将中国古诗词按景拆分，生成无字中国画静帧，通过锁定镜头、锚点可控的局部动画呈现诗意，叠加竖排毛笔字幕与古风背景音乐。核心 workflow 与美学原则来自已完成源仓库验证的 `hbg-classical-poem-silk-video`，迁移到本 skill 后改用关键帧驱动流程，待完成本 skill 内真实作品验证后标记为已验证。
+- **[Text-Image](modes/text-image/workflow.md)**（`text-image`，图文视频）：把一段短文案做成「真实感风景视频 + 分层文字排版 + 背景音乐」的图文短片，无旁白、无字幕。布局库含 7 种实测布局（L1–L7），由 `modes/text-image/scripts/plan_text_image.py` 按用户输入自动选布局、拆文字层级、校验行数与字号，再由 `render_text_image.py` 渲染合成。**当前为文档 + 脚本的最小可行版本，尚未完成真实作品验证**：决策脚本已通过 9 类典型输入验证、渲染脚本已通过 7 个布局的端到端合成测试，但还没有用 AI 生成的真实背景产出过经用户确认的成片。
 选定 Mode 后，在任何采集、研究、写作、分镜或素材规划之前完整读取对应 `workflow.md` 及其指定的专属文档。不把 Animated Explainer 的旁白结构、字数、分镜、封面或纯动画切片流程默认套用到其他 Mode。
 
 ## 当前能力与扩展边界
 
-当前只有上方列出的四个 Mode 属于已进入实现的制作能力，其中 Storytime Animation、Animated Explainer 与 Cinematic Drama 已完成实际作品验证，Classical Poem 已完成源仓库验证并作为最小可行版本落地，待完成本 skill 内真实作品验证后标记为已验证。音乐视频及其他尚未建立 Mode 的类型属于 `director` 的计划扩展范围，但只有建立独立 Mode、完成真实作品验证并得到用户确认后，才能标记为已验证。
+当前只有上方列出的五个 Mode 属于已进入实现的制作能力：
+
+- Storytime Animation、Animated Explainer 与 Cinematic Drama 已完成实际作品验证。
+- Classical Poem 已完成源仓库验证并作为最小可行版本落地，待完成本 skill 内真实作品验证后标记为已验证。
+- Text-Image 是文档 + 脚本的最小可行版本，布局参数来自 7 个参考视频实测，决策与渲染脚本已通过本地验证，但**尚未完成真实作品验证**，不得对外宣称已验证。
+
+音乐视频及其他尚未建立 Mode 的类型属于 `director` 的计划扩展范围，但只有建立独立 Mode、完成真实作品验证并得到用户确认后，才能标记为已验证。
 
 用户要求尚未建立专属 Mode 的视频类型时，明确说明当前缺少该类型的专属工作流；可以与用户共同定义目标、输入、叙事结构、素材策略、质量门槛和验证作品，但不得静默套用 Animated Explainer 或 Storytime Animation。新增 Mode 应放入 `modes/<mode>/`，把类型专属流程、style 和 Prompt 方法留在该 Mode 内；只有真正跨类型复用的能力才提升到 `references/`。
 
@@ -89,6 +100,12 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 - [青绿山水古诗](modes/classical-poem/styles/blue-green-landscape-poem.md)
 - [宣纸书法动画](modes/classical-poem/styles/calligraphy-paper-animation.md)
 
+**Text-Image**
+
+- [真实感风景电影感](modes/text-image/styles/realistic-landscape-cinematic.md)
+
+Text-Image 的文字排版不由 style 决定，而由 [布局库](modes/text-image/layouts/README.md) 的 7 种实测布局决定；style 只锁定背景的视觉语言（写实、单镜头、缓慢运镜、低饱和）。
+
 用户未指定 style 时，只展示当前 Mode 的内置或候选选项并等待选择，不设置静默默认值；自定义文字 style 与该 Mode 的内置 style 具有同等优先级。style 只定义跨作品稳定的媒介、材质、线条、造型、色彩和运动语言，不是固定 Prompt、场景或镜头模板。候选 style 必须明确验证状态，样片经用户确认后才可标记为已验证。
 
 共享 references 只维护跨 Mode 能复用的能力：
@@ -104,16 +121,18 @@ description: 导演并制作多类型视频，从创意、研究、剧本、视�
 
 当 Mode 需要人物参考时，只为必须稳定识别的人物生成参考图，不为一次性群演生成。人物参考承担身份、相貌、比例、服装与材质职责。Animated Explainer 与 Storytime Animation 不生成或连接统一场景图、画风参考图或风格参考图；Cinematic Drama 将人物分为主角、配角和路人，主角与跨片段配角必须有人物和音色参考，路人不固定。三视图按角色重要性与制作速度选择：主角默认建议制作，重要配角按需制作，次要配角可使用单张参考。style 始终使用纯文字规则锁定，不使用抽象的统一画风参考图替代 style。
 
-内置音色的唯一正式媒体源为顶级目录 `voices/`，权威清单为[内置音色库](references/reference-asset-library.md)。宿主项目可以额外登记私有人物与音色，但不得扫描历史作品冒充正式资产库。`repository-assets/` 只保存 README 封面、效果示例和 style 预览等仓库展示素材，不属于 skill 执行资产，也不得被工作流当作生成输入。
+内置音色的唯一正式媒体源为顶级目录 `voices/`，权威清单为[内置音色库](references/reference-asset-library.md)。背景音乐的统一素材源为同级顶级目录 `bgm/`，供各 Mode 共享取用（Text-Image 的清单见[资产总账](modes/text-image/assets/ASSETS.md)）。宿主项目可以额外登记私有人物与音色，但不得扫描历史作品冒充正式资产库。`repository-assets/` 只保存 README 封面、效果示例和 style 预览等仓库展示素材，不属于 skill 执行资产，也不得被工作流当作生成输入。
 
 ## 执行工具路由
 
 Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定如何在平台上生成、管理和下载媒体。系统会自动选择可用的执行工具，无需用户手动指定。
 
-当前唯一生产执行路径为 **douzimi 关键帧流程**：qwen-image-flash 生成关键帧 → wan2.2-ti2v-5b 图生视频 → mimo TTS 旁白 → minimax 音乐 → ffmpeg 合并。比例在创建视频时确定，关键帧通过 API `size` 参数继承，分段视频从关键帧画面直接继承，不再单独使用 Seedance 参考图直连流程。
+当前唯一生产执行路径为**关键帧驱动流程**：MiniMax-H3-Image 生成关键帧 → wan2.2-ti2v-5b 图生视频（**本地视频服务**，`config.videoLocal`，本机 `127.0.0.1:11446`，容器 `vllmomni11446`）→ mimo TTS 旁白 → ffmpeg 合并（背景音乐由用户提供）。比例在创建视频时确定，关键帧通过 API `size` 参数继承，分段视频从关键帧画面直接继承，不再单独使用 Seedance 参考图直连流程。
 
-1. 关键帧、分段视频、旁白、音乐的模型名与服务端点以 [config/models.js](config/models.js) 为权威来源。
-2. 关键帧与分段视频的请求／响应、任务生命周期、错误处理与下载规范，完整读取 [douzimi 执行 API 参考](tools/douzimi-api.md)。
+**Text-Image 是例外**：它只复用这条路径的前两步（关键帧 → 图生视频）产出**单镜头背景**，不生成旁白、不做分段拼接。文字层由本 Mode 的 `scripts/render_text_image.py` 按布局库本地排版，再与背景、BGM 合成。背景也可以由用户直接提供，或用静帧加缓慢推近兜底。
+
+1. 关键帧、分段视频、旁白、文本与语音转文字的模型名与服务端点以 [config/models.js](config/models.js) 为权威来源；真实 API Key 只存在于本地私有的 `ak/key.md`（不随仓库分发），`config/models.js` 从那里读取，不要把密钥写进任何会被提交的文件。
+2. 关键帧与分段视频的请求／响应、任务生命周期、错误处理与下载规范，完整读取 [执行 API 参考](tools/douzimi-api.md)。
 3. 服务缺少必要能力、密钥失效或返回异常时停止，不猜测命令，不静默切换其他平台。
 4. 具体请求参数以目标服务的实时 schema 为准，以当前工具文档和官方文档为辅助。
 
@@ -122,11 +141,14 @@ Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定�
 - 旁白按语义拆成**旁白子句**，一个子句对应一个**视频分段**（一个关键帧 + 一个图生视频 + 一段旁白音频），编号一一对齐。中文子句长度按分段时长档位控制：2 秒分段约 8–12 汉字、3 秒分段约 12–15 汉字（默认档）、5 秒分段约 20–25 汉字；英文按约 2–2.5 词/秒折算（3 秒约 6–8 词）。全片各分段尽量落在相近档位，同一支作品内不混用差距过大的档位。
 - 同一支作品中，相同时长分段的旁白长度应尽可能接近。模型可能按文本量动态改变语速；如果相邻分段文字量差异过大，即使视频时长相同，也会造成一段明显赶读、下一段突然放慢的节奏波动。需要容纳更多信息时，优先改稿或重新拆分分段，不依赖模型大幅加速朗读。Animated Explainer 中文默认使用 3 秒档（12–15 汉字），Storytime 英文默认 3 秒档（6–8 词）；超过档位上限必须先缩短确认。
 - 任何 Mode 编写多镜头视频 Prompt 时，相邻镜头默认直接硬切，不写擦除、形变、融化或其他装饰性转场。只有连续性本身是创作重点的特殊长镜头，尤其长时间动作、追逐或打斗编排，才设计不中断的连续调度。
-- Cinematic Drama 的正式分段固定使用 douzimi 关键帧流程（qwen-image-flash 关键帧 + wan2.2-ti2v-5b 图生视频），不静默更换模型或升级分辨率。剧情节拍最长 15 秒、视频分段固定 5 秒（模型单次上限），一个节拍 = 3 个分段、分别生成后拼接。常见快节奏节拍以 5 镜为起点（分布在 3 段，每段 1–2 镜），需要长表演、复杂动作或情绪停顿时减少镜数。
+- Cinematic Drama 的正式分段固定使用关键帧驱动流程（MiniMax-H3-Image 关键帧 + wan2.2-ti2v-5b 图生视频），不静默更换模型或升级分辨率。剧情节拍最长 15 秒、视频分段固定 5 秒（模型单次上限），一个节拍 = 3 个分段、分别生成后拼接。常见快节奏节拍以 5 镜为起点（分布在 3 段，每段 1-2 镜），需要长表演、复杂动作或情绪停顿时减少镜数。
+- **Text-Image 不适用本节的旁白子句与分段规则**：它没有旁白，也不拆分段。背景是**一个单镜头**（不得切镜或转场），文字层的行数上限由布局库的 `max_lines` 决定，不是由时长档位决定。
 
 ## 旁白驱动动画的共享生产流程
 
 以下流程当前适用于 Animated Explainer 和 Storytime Animation，也是全 skill 统一的关键帧驱动生产路径（不再单独使用 Seedance 参考图直连流程）。各 Mode 的采集、研究、结构、写作、视觉职责和质量门槛以对应 Mode 文件为准。
+
+**Text-Image 不走这条流程**：它没有讲稿、旁白、人物参考与分段拼接。完整流程（决策脚本 → 背景 → BGM → 规格文件 → 渲染 → 质检）见 [Text-Image workflow](modes/text-image/workflow.md)。Classical Poem 与 Cinematic Drama 也各有专属流程，不套用本节。
 
 1. **采集视频创作参数。** 按 [视频创作参数采集](#视频创作参数采集) 流程收集用户对视频主题、比例、时长、字幕、旁白和背景音乐的需求。
 2. **按 Mode 完成讲稿。** 完整执行对应 Mode 的前期与写作流程，并遵循上方共享片段规则。将讲稿和拆分结果交给用户审阅；确认后立即保存为作品文档目录中的独立 `旁白.md`。
@@ -134,8 +156,8 @@ Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定�
 4. **整理分镜脚本。** 读取[视频创建完整流程](references/video-creation-workflow.md)，为每个片段写清配图关键词、画面、字幕与音色；比例沿用创建视频时确定的值，不重复选择。
 5. **逐片段生成关键帧。** 完整读取[关键帧生成指南](references/keyframe-generation-guide.md)。每个关键帧通过 API `size` 参数继承视频比例，prompt 中不写比例词；有关键人物时连接已确认人物参考图（图生图），并保持同一人物在全部关键帧中使用同一标签与稳定特征。每完成一个关键帧，立即保存为作品文档目录中的独立文件。
 6. **逐片段生成分段视频。** 完整读取[分段视频生成指南](references/segment-video-generation-guide.md)，以关键帧为起始画面做图生视频，写清运镜、主体动作、场景变化与氛围；与关键帧保持视觉连贯。
-7. **选择音色路线并生成音频。** 完整读取[内置音色库](references/reference-asset-library.md)与[音色参考与音频转换指南](references/voice-reference-guide.md)，明确询问用户使用已有音色还是新建音色；旁白、背景音乐按[旁白生成指南](references/voiceover-guide.md)与[背景音乐指南](references/background-music-guide.md)生成。只先生成片段 1 交给用户确认，确认后锁定统一音色锚点，再并行生成后续片段。
-8. **合并输出并交付。** 按[视频合并指南](references/video-merging-guide.md)用 ffmpeg 合并分段视频、旁白与背景音乐，添加字幕。**过程内容统一保存在当前作品的 `temp/<作品名>/` 文件夹**（讲稿、Prompt、关键帧、分段视频、旁白、音乐与合并中间产物，不写入 skill 其他目录）；**每次构建的最终成片写入 `output/<作品名>/`**（文件名带构建版本号 v1、v2…，不覆盖旧版本，命名见[视频创建完整流程](references/video-creation-workflow.md)）。每个视频任务只要返回成功终态和可用资源 URL，就必须立即下载到 `temp/<作品名>/`，不得只报告节点或任务 ID。下载后向用户返回可访问的本地文件路径；宿主支持媒体渲染时，在最终回复中直接展示可播放视频。任务失败或平台未返回资源 URL 时，明确说明不存在可下载文件，不伪造交付。全部片段生成后，提示用户在剪辑工具中手动拼接并轻量修剪局部废帧、片尾画面或声音毛刺。只有用户明确要求时，才由 Agent 执行自动拼接。
+7. **选择音色路线并生成音频。** 完整读取[内置音色库](references/reference-asset-library.md)与[音色参考与音频转换指南](references/voice-reference-guide.md)，明确询问用户使用已有音色还是新建音色；旁白按[旁白生成指南](references/voiceover-guide.md)生成；背景音乐由用户提供，混音规范见[背景音乐指南](references/background-music-guide.md)。只先生成片段 1 交给用户确认，确认后锁定统一音色锚点，再并行生成后续片段。
+8. **合并输出并交付。** 按[视频合并指南](references/video-merging-guide.md)用 ffmpeg 合并分段视频、旁白与背景音乐，添加字幕。**过程内容统一保存在当前作品的 `<作品名>/temp/` 文件夹并按素材类型分子目录**（讲稿与 Prompt 在 `docs/`、关键帧在 `images/`、分段视频在 `videos/`、旁白与音乐在 `audio/`、字幕在 `subtitles/`，合并中间产物在 temp 根下，不写入 skill 目录）；**每次构建的最终成片写入 `<作品名>/`**（文件名带构建版本号 v1、v2…，不覆盖旧版本，命名见[视频创建完整流程](references/video-creation-workflow.md)）。作品目录的上级是 `<videoRoot>/<YYYYMMDD>/`，`videoRoot` 由 `config/paths.json` 定义（Node 用 `config/paths.js`、Python 用 `config/paths.py`，读同一份 JSON）。每个视频任务只要返回成功终态，就必须立即下载到 `<作品名>/temp/videos/`，不得只报告节点或任务 ID。下载后向用户返回可访问的本地文件路径；宿主支持媒体渲染时，在最终回复中直接展示可播放视频。任务失败或平台未返回可用资源时，明确说明不存在可下载文件，不伪造交付。全部片段生成后，提示用户在剪辑工具中手动拼接并轻量修剪局部废帧、片尾画面或声音毛刺。只有用户明确要求时，才由 Agent 执行自动拼接。
 
 需要封面时读取当前 Mode 的封面指南。目前只有 [Animated Explainer 封面指南](modes/animated-explainer/video-cover-image-guide.md) 已建立专属流程；不将它默认套用到其他 Mode。
 
@@ -154,10 +176,14 @@ Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定�
 | 规划或生成人物参考 | [人物参考图指南](references/character-reference-image-guide.md)、当前 Mode 和所选 style；Storytime 另读[人物形象库](modes/storytime-animation/characters/character-library.md)，Cinematic Drama 另读[视觉与声音参考资产指南](modes/cinematic-drama/reference-development-guide.md) |
 | 整理分镜脚本或生成关键帧 | [视频创建完整流程](references/video-creation-workflow.md)和[关键帧生成指南](references/keyframe-generation-guide.md) |
 | 生成分段视频 | [分段视频生成指南](references/segment-video-generation-guide.md)和[共享视频生成 Prompt 指南](references/video-generation-prompt-guide.md) |
-| 生成旁白、背景音乐或合并输出 | [旁白生成指南](references/voiceover-guide.md)、[背景音乐指南](references/background-music-guide.md)和[视频合并指南](references/video-merging-guide.md) |
+| 生成旁白、接入背景音乐或合并输出 | [旁白生成指南](references/voiceover-guide.md)、[背景音乐指南](references/background-music-guide.md)和[视频合并指南](references/video-merging-guide.md) |
 | 选择、建立、转换或更换音色 | [内置音色库](references/reference-asset-library.md)和[音色参考与音频转换指南](references/voice-reference-guide.md) |
 | 生成、比较、修改或质检 Animated Explainer 封面 | [Animated Explainer 封面指南](modes/animated-explainer/video-cover-image-guide.md) |
 | 生成、比较、修改或质检 Classical Poem 封面 | [Classical Poem 封面指南](modes/classical-poem/video-cover-image-guide.md) |
+| 制作图文视频（风景背景 + 文字排版 + 配乐，无旁白） | [Text-Image 流程](modes/text-image/workflow.md)、[布局库](modes/text-image/layouts/README.md) 和[文字样式规范](modes/text-image/text-style-guide.md) |
+| 按用户输入决定图文视频的布局与文字层级 | [布局库决策规则](modes/text-image/layouts/README.md#决策规则)，并运行 `python3 modes/text-image/scripts/plan_text_image.py` |
+| 渲染图文视频、排查排版或字号问题 | [Text-Image 流程](modes/text-image/workflow.md)、[文字样式规范](modes/text-image/text-style-guide.md) 和 `modes/text-image/scripts/render_text_image.py` |
+| 选择图文视频的 BGM、字体或布局参考截图 | [资产总账](modes/text-image/assets/ASSETS.md) 与 `modes/text-image/assets/registry.json`（不直接列目录） |
 | 配置或校验生成服务 | [config/models.js](config/models.js) 和目标服务实时 schema |
 
 ## 共享质量门槛与失败条件
@@ -174,6 +200,7 @@ Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定�
 - 当前 Mode 需要统一音色，但片段 1 的音色尚未确认，或后续片段没有实际使用已锁定音色锚点。
 - 生成服务缺少必要能力、密钥失效或返回异常。
 - 任一媒体任务未返回成功终态，或任务 ID、资源 URL 等目标平台应提供的关键追踪信息缺失。
+- Text-Image 中：文案行数超过布局 `max_lines`、字号被压缩到 1.8% 以下（带 `allow_small` 的版权/来源块除外）、一支作品混用两种布局/两种黄色/三种以上字体、文字出现滚动或逐字动画、背景出现切镜或转场、决策脚本标注「需用户确认」的派生未获用户确认。
 
 失败时保留 Mode、style、工具、模型、参数、素材映射、任务 ID、终态和 stderr 或等价日志。修正真实原因后重新执行，不静默换 Mode、style、模型或平台。
 

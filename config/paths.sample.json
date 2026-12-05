@@ -1,0 +1,12 @@
+{
+  "videoRoot": "/path/to/your/video-root",
+  "dateFormat": "%Y%m%d",
+  "tempDirName": "temp",
+  "materialDirs": {
+    "images": "images",
+    "videos": "videos",
+    "audio": "audio",
+    "subtitles": "subtitles",
+    "docs": "docs"
+  }
+}

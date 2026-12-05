@@ -1,0 +1,499 @@
+{
+  "_说明": "布局参数由 7 个参考视频实测得出。2026-12-04 复测：字号一律由「墨迹宽度 ÷ 字数」反推（不用行距反推，早期 L5/L6/L7 因此偏大），行距由「行首像素差 ÷ 字号」得出。所有尺寸均为画布高度/宽度的百分比，渲染时按实际画布换算，与分辨率无关。",
+  "canvas": {
+    "default_ratio": "9:16",
+    "fps": 30,
+    "ratios": {
+      "9:16": [720, 1280],
+      "16:9": [1280, 720],
+      "4:3": [1024, 768],
+      "3:4": [768, 1024],
+      "1:1": [1024, 1024]
+    }
+  },
+  "min_font_pct": 1.8,
+  "min_font_note": "字号下限按块校验；个别块带 allow_small: true 表示它是版权/来源类小字，不承载正文信息，允许低于下限。",
+  "colors": {
+    "title_yellow_warm": "#FDEE7B",
+    "title_yellow_pale": "#ECE990",
+    "title_yellow_light": "#FFFFB3",
+    "title_yellow_soft": "#FEF98C",
+    "title_yellow_bright": "#FFFF29",
+    "title_orange": "#E6AE34",
+    "body_white": "#FFFFFF",
+    "stroke_dark": "#1A1A1A",
+    "glow_yellow": "#F5E06B",
+    "brand_blue": "#1E5AA8"
+  },
+  "fonts": {
+    "serif": {
+      "candidates": ["/Library/Fonts/SourceHanSerifSC-Bold.otf", "/System/Library/Fonts/Supplemental/Songti.ttc#1", "/System/Library/Fonts/Songti.ttc#1", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", "/usr/share/fonts/truetype/arphic/uming.ttc"]
+    },
+    "sans": {
+      "candidates": ["/Library/Fonts/SourceHanSansSC-Medium.otf", "/System/Library/Fonts/STHeiti Medium.ttc#1", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]
+    },
+    "user_dir": "assets/font",
+    "user_alias": {
+      "serif": ["serif", "song", "宋", "宋体"],
+      "sans": ["sans", "hei", "黑", "黑体"]
+    }
+  },
+  "layouts": {
+    "L1": {
+      "name": "三段留白式",
+      "reference": "assets/pic/ref-L1-三段留白式.png",
+      "reference_video": "576x768 / 3:4 / 14.9s",
+      "ratio": "3:4",
+      "summary": "白色衬线字左对齐，三段短句，靠大留白与行距制造呼吸感，无标题无署名。",
+      "blocks": [
+        {
+          "role": "body",
+          "align": "left",
+          "x_pct": 10.8,
+          "y_pct": 24.5,
+          "font": "serif",
+          "size_pct": 4.6,
+          "color": "#FFFFFF",
+          "stroke_pct": 0,
+          "shadow": {
+            "blur_pct": 1.0,
+            "opacity": 0.55,
+            "dy_pct": 0.25
+          },
+          "line_pitch": 1.69,
+          "paragraph_gap": 3.37,
+          "max_width_pct": 78
+        }
+      ],
+      "paragraphs": 3,
+      "max_lines": {
+        "body": 5
+      },
+      "background": "需偏暗或中灰，白字直接压在画面上；避免大面积纯白区域",
+      "use_for": ["独白", "观点", "情绪短句", "无标题的哲思类文案"],
+      "avoid": ["需要强调标题", "需要署名", "文案超过 5 行"]
+    },
+    "L2": {
+      "name": "错落标题式",
+      "reference": "assets/pic/ref-L2-错落标题式.png",
+      "reference_video": "720x1280 / 9:16 / 9.3s",
+      "ratio": "9:16",
+      "summary": "黄色标题两行左右错落，白色正文满宽铺开，底部居中署名。",
+      "blocks": [
+        {
+          "role": "title",
+          "align": "stagger",
+          "x_pct": 8.6,
+          "x_pct_alt": 89.7,
+          "y_pct": 11.9,
+          "font": "sans",
+          "size_pct": 2.8,
+          "color": "#FDEE7B",
+          "stroke_pct": 0.1,
+          "shadow": {
+            "blur_pct": 0.6,
+            "opacity": 0.45,
+            "dy_pct": 0.15
+          },
+          "line_pitch": 1.37,
+          "max_width_pct": 84
+        },
+        {
+          "role": "body",
+          "align": "left",
+          "x_pct": 8.4,
+          "y_pct": 20.2,
+          "font": "sans",
+          "size_pct": 1.9,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.08,
+          "shadow": {
+            "blur_pct": 0.5,
+            "opacity": 0.4,
+            "dy_pct": 0.12
+          },
+          "line_pitch": 1.54,
+          "max_width_pct": 80.6
+        },
+        {
+          "role": "sign",
+          "align": "center",
+          "x_pct": 49.7,
+          "y_pct": 72.4,
+          "font": "sans",
+          "size_pct": 2.3,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.08,
+          "shadow": {
+            "blur_pct": 0.5,
+            "opacity": 0.4,
+            "dy_pct": 0.12
+          },
+          "line_pitch": 1.3,
+          "max_width_pct": 60
+        }
+      ],
+      "max_lines": {
+        "title": 2,
+        "body": 3,
+        "sign": 1
+      },
+      "background": "中低亮度、有明确主体但不抢文字；标题区上方留出干净天空或墙面",
+      "use_for": ["一句观点 + 解释", "带署名/出处的引用", "地点或作者标注"],
+      "avoid": ["标题超过两行", "正文超过三行", "需要中部金句"],
+      "note": "参考视频里署名（2.3%）实测略大于正文（1.9%），与「署名最小」的通用层级相反；这是该布局的实测例外，新作品若要严格层级可把署名调回 1.9%。"
+    },
+    "L3": {
+      "name": "标题正文金句式",
+      "reference": "assets/pic/ref-L3-标题正文金句式.png",
+      "reference_before": "assets/pic/ref-L3-金句出现前.png",
+      "reference_video": "576x1024 / 9:16 / 14.0s",
+      "ratio": "9:16",
+      "summary": "顶部黄色标题 + 白色正文，中部白色衬线金句延迟出现，底部署名；四层信息。",
+      "blocks": [
+        {
+          "role": "title",
+          "align": "center",
+          "x_pct": 49.7,
+          "y_pct": 18.2,
+          "font": "sans",
+          "size_pct": 3.0,
+          "color": "#ECE990",
+          "stroke_pct": 0.1,
+          "shadow": {
+            "blur_pct": 0.6,
+            "opacity": 0.45,
+            "dy_pct": 0.15
+          },
+          "line_pitch": 1.3,
+          "max_width_pct": 62
+        },
+        {
+          "role": "body",
+          "align": "center",
+          "x_pct": 49.9,
+          "y_pct": 23.9,
+          "font": "sans",
+          "size_pct": 2.05,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.08,
+          "shadow": {
+            "blur_pct": 0.5,
+            "opacity": 0.4,
+            "dy_pct": 0.12
+          },
+          "line_pitch": 1.23,
+          "max_width_pct": 84
+        },
+        {
+          "role": "quote",
+          "align": "center",
+          "x_pct": 49.9,
+          "y_pct": 62.8,
+          "font": "serif",
+          "size_pct": 3.2,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.06,
+          "shadow": {
+            "blur_pct": 1.2,
+            "opacity": 0.7,
+            "dy_pct": 0.2
+          },
+          "line_pitch": 1.3,
+          "max_width_pct": 40,
+          "appear": {
+            "start": 0.8,
+            "fade": 0.6
+          }
+        },
+        {
+          "role": "sign",
+          "align": "center",
+          "x_pct": 49.9,
+          "y_pct": 81.3,
+          "font": "sans",
+          "size_pct": 1.85,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.08,
+          "shadow": {
+            "blur_pct": 0.5,
+            "opacity": 0.4,
+            "dy_pct": 0.12
+          },
+          "line_pitch": 1.3,
+          "max_width_pct": 60
+        }
+      ],
+      "max_lines": {
+        "title": 1,
+        "body": 3,
+        "quote": 2,
+        "sign": 1
+      },
+      "background": "上半部留出天空或留白给标题与正文，中部金句区需要中低亮度",
+      "use_for": ["主题 + 解释 + 收束金句", "古建/雪山/航拍等宏大场景", "带作者署名"],
+      "avoid": ["金句超过两行", "正文与金句内容重复", "画面中部过亮导致金句不可读"]
+    },
+    "L4": {
+      "name": "上下对置式",
+      "reference": "assets/pic/ref-L4-上下对置式.png",
+      "reference_video": "576x1024 / 9:16 / 6.4s",
+      "ratio": "9:16",
+      "summary": "上部黄色两行标题与下部白色两行正文上下对置，粗描边，无署名，信息密度低、对比强。",
+      "blocks": [
+        {
+          "role": "title",
+          "align": "center",
+          "x_pct": 51.6,
+          "y_pct": 20.8,
+          "font": "sans",
+          "size_pct": 2.05,
+          "color": "#FFFFB3",
+          "stroke_pct": 0.24,
+          "shadow": {
+            "blur_pct": 0.8,
+            "opacity": 0.55,
+            "dy_pct": 0.2
+          },
+          "line_pitch": 1.55,
+          "max_width_pct": 78
+        },
+        {
+          "role": "body",
+          "align": "center",
+          "x_pct": 50,
+          "y_pct": 61.5,
+          "font": "sans",
+          "size_pct": 2.05,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.24,
+          "shadow": {
+            "blur_pct": 0.8,
+            "opacity": 0.55,
+            "dy_pct": 0.2
+          },
+          "line_pitch": 1.55,
+          "max_width_pct": 78
+        }
+      ],
+      "max_lines": {
+        "title": 2,
+        "body": 2
+      },
+      "background": "明暗对比强、纹理丰富（如海浪、云海）也能保证可读，靠粗描边压住",
+      "use_for": ["一句判断 + 一句结论", "强对比观点", "短时长（5-8 秒）"],
+      "avoid": ["文案过长", "需要署名", "背景本身文字很多"]
+    },
+    "L5": {
+      "name": "分段递进式",
+      "reference": "assets/pic/ref-L5-分段递进式.png",
+      "reference_stages": ["assets/pic/ref-L5-阶段0-仅角标.png", "assets/pic/ref-L5-阶段1-标题.png", "assets/pic/ref-L5-阶段2-正文.png"],
+      "reference_video": "576x1024 / 9:16 / 7.5s",
+      "ratio": "9:16",
+      "summary": "品牌角标 + 黄色标题 + 白色正文 + 底部发光黄金句，四块依次淡入，约 1 秒间隔。",
+      "blocks": [
+        {
+          "role": "brand",
+          "align": "center",
+          "x_pct": 49.5,
+          "y_pct": 8.2,
+          "height_pct": 6.2,
+          "font": "sans",
+          "size_pct": 3.2,
+          "color": "#FFFFFF",
+          "box": {
+            "text": "",
+            "color": "#1E5AA8"
+          },
+          "image": null,
+          "appear": {
+            "start": 0,
+            "fade": 0
+          }
+        },
+        {
+          "role": "title",
+          "align": "center",
+          "x_pct": 50.1,
+          "y_pct": 18.8,
+          "font": "sans",
+          "size_pct": 5.0,
+          "color": "#FEF98C",
+          "stroke_pct": 0.12,
+          "shadow": {
+            "blur_pct": 0.8,
+            "opacity": 0.5,
+            "dy_pct": 0.2
+          },
+          "line_pitch": 1.54,
+          "max_width_pct": 82,
+          "appear": {
+            "start": 0.6,
+            "fade": 0.5
+          }
+        },
+        {
+          "role": "body",
+          "align": "center",
+          "x_pct": 49.6,
+          "y_pct": 36.8,
+          "font": "sans",
+          "size_pct": 4.5,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.1,
+          "shadow": {
+            "blur_pct": 0.7,
+            "opacity": 0.5,
+            "dy_pct": 0.18
+          },
+          "line_pitch": 1.54,
+          "max_width_pct": 82,
+          "appear": {
+            "start": 2.0,
+            "fade": 0.5
+          }
+        },
+        {
+          "role": "quote",
+          "align": "center",
+          "x_pct": 49.9,
+          "y_pct": 60.6,
+          "font": "sans",
+          "size_pct": 4.5,
+          "color": "#FEF78A",
+          "stroke_pct": 0.08,
+          "shadow": {
+            "blur_pct": 0.8,
+            "opacity": 0.5,
+            "dy_pct": 0.2
+          },
+          "glow": {
+            "color": "#F5E06B",
+            "radius_pct": 2.6,
+            "opacity": 0.25
+          },
+          "line_pitch": 1.54,
+          "max_width_pct": 84,
+          "appear": {
+            "start": 2.9,
+            "fade": 0.5
+          }
+        }
+      ],
+      "max_lines": {
+        "brand": 1,
+        "title": 2,
+        "body": 3,
+        "quote": 2
+      },
+      "background": "深色或星空类背景最佳；文字全部压在暗部，靠颜色与描边区分层级",
+      "use_for": ["有品牌/账号角标", "需要分步揭示的论述", "标题 + 展开 + 收束三段式"],
+      "avoid": ["背景明亮", "没有品牌却硬加角标", "四块文字出现间隔过短"],
+      "note": "标题/正文/金句实测行距同为 1.54；金句的发光是暖色柔光（近文字 R−B 约 25、远离处约 14，正文对照为 1.5），强度约 0.25，不是强光晕。角标在参考视频里是 logo 图片，没有图片时才退回蓝底白字方块。"
+    },
+    "L6": {
+      "name": "短句对仗式",
+      "reference": "assets/pic/ref-L6-短句对仗式.png",
+      "reference_video": "576x1024 / 9:16 / 12.8s",
+      "ratio": "9:16",
+      "summary": "画面中下部两行亮黄短句，分号分隔，粗描边、大字号，全片只有这一块文字。",
+      "blocks": [
+        {
+          "role": "quote",
+          "align": "center",
+          "x_pct": 53.6,
+          "y_pct": 55.7,
+          "font": "sans",
+          "size_pct": 4.8,
+          "color": "#FFFF29",
+          "stroke_pct": 0.24,
+          "shadow": {
+            "blur_pct": 0.8,
+            "opacity": 0.5,
+            "dy_pct": 0.2
+          },
+          "line_pitch": 1.44,
+          "max_width_pct": 62
+        }
+      ],
+      "max_lines": {
+        "quote": 2
+      },
+      "background": "可以是动态跟拍主体（如动物、人物背影），但主体不能在文字区停留；背景偏亮时靠粗描边压住",
+      "use_for": ["对仗短句", "口诀式金句", "极简图文", "主体跟拍类背景"],
+      "avoid": ["文案超过两行", "需要标题或署名", "背景主体长期停在文字区"],
+      "note": "参考视频每行 7 字（4.8% 字号 × 62% 行宽 ≈ 7 字/行）。想放更长的对仗句必须删字，或改用 L4。"
+    },
+    "L7": {
+      "name": "长文居中式",
+      "reference": "assets/pic/ref-L7-长文居中式.png",
+      "reference_video": "720x1280 / 9:16 / 12.4s",
+      "ratio": "9:16",
+      "summary": "顶部暖橙黄标题一行 + 白色五行正文居中 + 左侧小字署名（含版权行）。",
+      "blocks": [
+        {
+          "role": "title",
+          "align": "center",
+          "x_pct": 50,
+          "y_pct": 15.9,
+          "font": "sans",
+          "size_pct": 2.65,
+          "color": "#E6AE34",
+          "stroke_pct": 0.06,
+          "shadow": {
+            "blur_pct": 0.6,
+            "opacity": 0.45,
+            "dy_pct": 0.15
+          },
+          "line_pitch": 1.3,
+          "max_width_pct": 60
+        },
+        {
+          "role": "body",
+          "align": "center",
+          "x_pct": 50.3,
+          "y_pct": 20.1,
+          "font": "sans",
+          "size_pct": 1.9,
+          "color": "#FFFFFF",
+          "stroke_pct": 0.05,
+          "shadow": {
+            "blur_pct": 0.5,
+            "opacity": 0.4,
+            "dy_pct": 0.12
+          },
+          "line_pitch": 1.47,
+          "max_width_pct": 76
+        },
+        {
+          "role": "sign",
+          "align": "left",
+          "x_pct": 16.4,
+          "y_pct": 40.3,
+          "font": "sans",
+          "size_pct": 1.1,
+          "sub_size_pct": 0.9,
+          "allow_small": true,
+          "color": "#FFFFFF",
+          "stroke_pct": 0,
+          "shadow": {
+            "blur_pct": 0.4,
+            "opacity": 0.35,
+            "dy_pct": 0.1
+          },
+          "line_pitch": 1.7,
+          "max_width_pct": 40
+        }
+      ],
+      "max_lines": {
+        "title": 1,
+        "body": 5,
+        "sign": 2
+      },
+      "background": "暖色调（黄昏、日落、水面）最搭；正文区背景要有中低亮度，白字才压得住",
+      "use_for": ["长文案（4-5 行）", "抒情散文式内容", "需要地点 + 版权署名的作品"],
+      "avoid": ["正文超过五行", "背景过亮", "署名放在正文区"],
+      "note": "署名块整体（地点 1.1% + 版权 0.9%）低于 1.8% 字号下限，是参考视频的实测形态；它只放地点与版权，不承载正文信息，因此标记 allow_small。"
+    }
+  }
+}

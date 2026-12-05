@@ -4,7 +4,7 @@
 
 本指南用于为古诗词视频生成、修改、对比和质检带字封面、缩略图、标题卡或海报式主视觉。封面属于 `director` 的 Classical Poem 生产环节，不是独立 skill。
 
-所有封面图像操作先读取当前项目的工具与媒体策略，并沿用当前项目已经确认的画风与可复用资产。当前 skill 正式维护的封面生成路径使用 **douzimi qwen-image-flash**（与关键帧同一图片模型、同一服务配置）；如果项目指定其他平台，则按主 skill 的平台可移植性规则读取最新官方文档后执行。
+所有封面图像操作先读取当前项目的工具与媒体策略，并沿用当前项目已经确认的画风与可复用资产。当前 skill 正式维护的封面生成路径使用 **MiniMax 图片服务的 MiniMax-H3-Image**（与关键帧同一图片模型、同一服务配置）；如果项目指定其他平台，则按主 skill 的平台可移植性规则读取最新官方文档后执行。
 
 ## 封面 brief
 
@@ -58,16 +58,16 @@
 4. 每行准确文案及排版层级（竖排/横排、字体风格、位置）。
 5. 禁止额外文字和其他构图约束。
 
-创意构图写进 Prompt；`size`、数量和图生图参考只通过 douzimi API 参数传递，不在 prompt 中写比例词。
+创意构图写进 Prompt；`size`、数量和图生图参考只通过 MiniMax 图片 API 参数传递，不在 prompt 中写比例词。
 
-## douzimi 生成
+## MiniMax 图片生成
 
 正式运行前：
 
-1. 确认 [config/models.js](../../config/models.js) 中 douzimi 图片服务（`image.baseUrl` 与 `image.apiKey`）已配置。
-2. 按 [关键帧生成指南](../../references/keyframe-generation-guide.md) 的比例与画幅规则，从封面要求的比例映射 `size` 参数（如 16:9 → 1024x576，9:16 → 576x1024），prompt 中不写比例词。
+1. 确认 [config/models.js](../../config/models.js) 中 MiniMax 图片服务（`config.image.baseUrl` 与 `config.image.apiKey`）已配置。
+2. 按 [关键帧生成指南](../../references/keyframe-generation-guide.md) 的比例与画幅规则，从封面要求的比例映射 `size` 参数（如 16:9 → 1280x720，9:16 → 720x1280），prompt 中不写比例词。
 
-调用 `POST {baseUrl}/images/generations`，请求体包含 `model: qwen-image-flash`、`prompt`、`n: 1`、`size`。图片接口返回 base64（`data[0].b64_json`），解码后保存到作品封面目录；完整请求／响应与错误处理见 [douzimi 执行 API 参考](../../tools/douzimi-api.md)。
+调用 `POST {config.image.baseUrl}/images/generations`，请求体包含 `model: MiniMax-H3-Image`、`prompt`、`n: 1`、`size`。图片接口返回图片 URL（`data[0].url`），生成后立即下载到作品封面目录；需要人物参考图时改用 `POST {config.image.baseUrl}/images/edits`（multipart，1~16 张 `image` 字段）。完整请求／响应与错误处理见 [执行 API 参考](../../tools/douzimi-api.md)。
 
 ## 下载与追踪
 
@@ -83,7 +83,7 @@
 
 ## 质量检查
 
-以原尺寸和手机缩略图尺寸检查每张封面。出现以下任一问题就修改 Prompt 并通过 douzimi 重生成：
+以原尺寸和手机缩略图尺寸检查每张封面。出现以下任一问题就修改 Prompt 并通过 MiniMax 图片服务重生成：
 
 - 比例或实际尺寸不符，出现边框、黑边、参考图边框或意外拼贴。
 - 任一标题字缺失、错误、重复、变形、乱序、遮挡，或出现额外文字、Logo、水印。

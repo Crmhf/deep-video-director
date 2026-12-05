@@ -1,0 +1,186 @@
+{
+  "bgm": [
+    {
+      "name": "01【人声干声】睡前静思-人民日报夜读.mp3",
+      "path": "bgm/01【人声干声】睡前静思-人民日报夜读.mp3",
+      "bytes": 238907,
+      "sha256": "07054e33d9f0ebd4a56eca24aec87a8fe78b3add3d1df6b862407dba70988c50",
+      "duration": 9.93
+    },
+    {
+      "name": "02【人声干声】逆境蓄力-逆势不拆心中者.mp3",
+      "path": "bgm/02【人声干声】逆境蓄力-逆势不拆心中者.mp3",
+      "bytes": 149882,
+      "sha256": "787078fc9cacbb2518f1ccd5a3f4ad7ec8cef1a87d8e24c471bf80845c389995",
+      "duration": 6.22
+    },
+    {
+      "name": "03【人声干声】冥想放松-水面波光.mp3",
+      "path": "bgm/03【人声干声】冥想放松-水面波光.mp3",
+      "bytes": 367430,
+      "sha256": "789ce53add530db4dac09b7046f85b1936de9430a070666f95beace595bf3a4a",
+      "duration": 15.28
+    },
+    {
+      "name": "04【人声干声】对古文理解-塞翁失马·命运伏笔.mp3",
+      "path": "bgm/04【人声干声】对古文理解-塞翁失马·命运伏笔.mp3",
+      "bytes": 255835,
+      "sha256": "9bc04e869dad6bff1ba45be7a85fe6053ac2fcde68e96dab6d41ea4a97d4c5a3",
+      "duration": 10.63
+    },
+    {
+      "name": "05【人声干声】对古文理解-苏轼文论·心有多大世界就有多高.mp3",
+      "path": "bgm/05【人声干声】对古文理解-苏轼文论·心有多大世界就有多高.mp3",
+      "bytes": 311632,
+      "sha256": "2720e67d566818aba498e9ca9a90ba363c6244a6a2a6876bb3096db460e2ab6b",
+      "duration": 12.96
+    },
+    {
+      "name": "06【人声干声】影视原声-先救自己再谈慈悲.mp3",
+      "path": "bgm/06【人声干声】影视原声-先救自己再谈慈悲.mp3",
+      "bytes": 219472,
+      "sha256": "de513e7deaa36389aaad0af80200e534b2ea9ab3c205677c5563595287513a22",
+      "duration": 9.12
+    },
+    {
+      "name": "07【人声干声】演讲实况-见面会商业分享.mp3",
+      "path": "bgm/07【人声干声】演讲实况-见面会商业分享.mp3",
+      "bytes": 277151,
+      "sha256": "442aadfa310501c4408a2f4fdfd0e47d0bff311a862ab9fc3e99cb0fd602f687",
+      "duration": 11.52
+    },
+    {
+      "name": "08【人声干声】对古文理解-苏轼定风波·一蓑烟雨任平生.mp3",
+      "path": "bgm/08【人声干声】对古文理解-苏轼定风波·一蓑烟雨任平生.mp3",
+      "bytes": 649552,
+      "sha256": "eb91f5555030e4dd92e0be76814865f49427311a2b27b5f4471b506cc391239d",
+      "duration": 27.04
+    },
+    {
+      "name": "09【人声干声】取舍思考-历经千帆方知取舍.mp3",
+      "path": "bgm/09【人声干声】取舍思考-历经千帆方知取舍.mp3",
+      "bytes": 309124,
+      "sha256": "06db78b87244e1add68bc1f81a84e30d73cefa77aaf11cbb22d27dfdf151121e",
+      "duration": 12.85
+    },
+    {
+      "name": "10【人声干声】职场沟通-善意的批评与情绪投射.mp3",
+      "path": "bgm/10【人声干声】职场沟通-善意的批评与情绪投射.mp3",
+      "bytes": 225742,
+      "sha256": "b82e2318e970f1ff0cce1af76ba83287f5e658497146231a8a25095ce02ae53a",
+      "duration": 9.38
+    },
+    {
+      "name": "11【人声干声】孤独前行-走好自己的路.mp3",
+      "path": "bgm/11【人声干声】孤独前行-走好自己的路.mp3",
+      "bytes": 169944,
+      "sha256": "fe33edf1c73e74ecc9aa519f406b3438dead5bfc58d0a602e7101df79006cd79",
+      "duration": 7.05
+    },
+    {
+      "name": "12【人声干声】温柔疗愈-人生最美好的七份礼物.mp3",
+      "path": "bgm/12【人声干声】温柔疗愈-人生最美好的七份礼物.mp3",
+      "bytes": 181856,
+      "sha256": "c0c7a27f96695f7aa68bb4e988412a4eb3db7c205ec0c0fed2422997d54983f3",
+      "duration": 7.55
+    },
+    {
+      "name": "ri-zhong-yue-man-gufeng-01.mp3",
+      "path": "bgm/ri-zhong-yue-man-gufeng-01.mp3",
+      "bytes": 903052,
+      "sha256": "84f647fda80d94be4511d53e4f6c0b0d5ec45298ba67d83aadb484f3cf1fe7c4",
+      "duration": 56.4
+    }
+  ],
+  "font": [],
+  "pic": [
+    {
+      "name": "ref-L1-三段留白式.png",
+      "path": "modes/text-image/assets/pic/ref-L1-三段留白式.png",
+      "bytes": 546810,
+      "sha256": "01b13b3305d56316ad8e84209708dcc07acbb9d9e610c0698124cf7f151693ca",
+      "width": 576,
+      "height": 768
+    },
+    {
+      "name": "ref-L2-错落标题式.png",
+      "path": "modes/text-image/assets/pic/ref-L2-错落标题式.png",
+      "bytes": 511821,
+      "sha256": "5777688c2149edd9db1e2d57eaa224310a7b1fd0906810e49986b2279faf484e",
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "name": "ref-L3-标题正文金句式.png",
+      "path": "modes/text-image/assets/pic/ref-L3-标题正文金句式.png",
+      "bytes": 746646,
+      "sha256": "9037d8d783f71aebc3a3f5d2d7417f968fcd3fb5df440f359d6a625aff507a4c",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L3-金句出现前.png",
+      "path": "modes/text-image/assets/pic/ref-L3-金句出现前.png",
+      "bytes": 731866,
+      "sha256": "2e679e702ea3bedeb99ff630e54ab8076822a89c767156d09de1cb44f73d8e92",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L4-上下对置式.png",
+      "path": "modes/text-image/assets/pic/ref-L4-上下对置式.png",
+      "bytes": 668893,
+      "sha256": "f3af83354ba7e721397d93c723840f2c70fe78f92bf22b034b49c55ed94d6790",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L5-分段递进式.png",
+      "path": "modes/text-image/assets/pic/ref-L5-分段递进式.png",
+      "bytes": 817012,
+      "sha256": "ad43110a2c12cbbf4700eff42fc809788085c3eb338f97cb5b98f5ed039b447b",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L5-阶段0-仅角标.png",
+      "path": "modes/text-image/assets/pic/ref-L5-阶段0-仅角标.png",
+      "bytes": 673031,
+      "sha256": "10c253ec1ccb0ee76654ac2d50402bd6f24d6be1bd3671d64191c583b97a4209",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L5-阶段1-标题.png",
+      "path": "modes/text-image/assets/pic/ref-L5-阶段1-标题.png",
+      "bytes": 724259,
+      "sha256": "465295b3e9b131e1bba47a98fd336fed766ea89d58f12e4fa596abe9e1226223",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L5-阶段2-正文.png",
+      "path": "modes/text-image/assets/pic/ref-L5-阶段2-正文.png",
+      "bytes": 760899,
+      "sha256": "20547f0f1d60f2be74329817d74d575164e1b54b842bcb89100f75ee9fdc6795",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L6-短句对仗式.png",
+      "path": "modes/text-image/assets/pic/ref-L6-短句对仗式.png",
+      "bytes": 472802,
+      "sha256": "f0098c67ec67f92dfeb01906fb126b15f1ae3049feb3ed21befc81e87c24d2a7",
+      "width": 576,
+      "height": 1024
+    },
+    {
+      "name": "ref-L7-长文居中式.png",
+      "path": "modes/text-image/assets/pic/ref-L7-长文居中式.png",
+      "bytes": 649294,
+      "sha256": "72ed6018da6dcb66a84e8b40c014cde1ff296684445e708fa0a691d6ca2106c8",
+      "width": 720,
+      "height": 1280
+    }
+  ]
+}

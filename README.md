@@ -31,7 +31,7 @@
 
 ## 创作模式
 
-director 根据作品的叙事核心提供四种创作模式。每种模式有独立的内容结构、视觉方法和制作流程。
+director 根据作品的叙事核心提供五种创作模式。每种模式有独立的内容结构、视觉方法和制作流程。
 
 ### Animated Explainer｜动画解说
 
@@ -57,6 +57,14 @@ director 根据作品的叙事核心提供四种创作模式。每种模式有�
 
 <!-- 待补充 workflow 图示 -->
 
+### Text-Image｜图文视频
+
+把一段短文案做成「真实感风景视频 + 分层文字排版 + 背景音乐」的图文短片，没有旁白也没有字幕。布局库含 7 种从参考视频实测的排版（三段留白、错落标题、标题正文金句、上下对置、分段递进、短句对仗、长文居中），由决策脚本按你给的文案自动选布局、拆文字层级并校验行数与字号，再由渲染脚本合成。适合语录、观点、情绪短句、散文片段这类「文字自己就是主角」的内容。
+
+> 状态：文档 + 脚本的最小可行版本，**尚未完成真实作品验证**。决策脚本已通过 9 类典型输入验证，渲染脚本已通过 7 个布局的端到端合成测试，但还没有用 AI 生成的真实背景产出过经用户确认的成片。
+
+<!-- 待补充 workflow 图示 -->
+
 ## 快速开始
 
 ### 1. 安装 Skill
@@ -76,42 +84,56 @@ cp -r /path/to/director ~/.cc-switch/skills/deep-video-director
 director 使用多个 AI 服务来生成视频素材。首次使用前需要配置 API Key：
 
 ```bash
-# 进入配置目录
-cd ~/.cc-switch/skills/deep-video-director/config
+# 进入 skill 目录
+cd ~/.cc-switch/skills/deep-video-director
 
 # 复制配置模板
-cp models.sample.js models.js
+cp config/models.sample.js config/models.js
 
-# 编辑配置文件，填写真实的 API Key
-vim models.js
+# 复制密钥模板，填写真实的 API Key（ak/ 目录不会被提交）
+mkdir -p ak
+cp config/key.sample.md ak/key.md
+vim ak/key.md
 ```
 
 需要配置的服务：
 
-| 服务 | 用途 | 获取地址 |
-|------|------|---------|
-| **MIMO** | 语音合成（TTS） | https://mimo.mi.com/ |
-| **MiniMax** | 音乐生成 | https://www.minimaxi.com/ |
-| **douzimi（图片）** | 关键帧生成 | `http://192.168.110.88:11445` |
-| **douzimi（视频）** | 分段视频生成 | `http://192.168.110.88:11446` |
+| 服务 | 用途 | 端点 |
+|------|------|------|
+| **douzimi 网关** | 文本创作 / 视觉理解 | `http://cf.douzimi.com:58728/v1` |
+| **本地视频服务** | 分段视频（wan2.2-ti2v-5b） | `http://127.0.0.1:11446/v1`（本机 vLLM-Omni，不需要 Key） |
+| **MiniMax 图片** | 关键帧文生图 + 图片编辑（MiniMax-H3-Image） | `https://api.minimax.cn/v1` |
+| **MIMO** | 语音合成（TTS / 音色设计 / 音色克隆）+ 语音转文字（mimo-v2.5-asr） | `https://token-plan-cn.xiaomimimo.com` |
+| **MiniMax 语音（降级）** | 同步语音合成 speech-2.8-hd/turbo；ASR 复核 asr-1.0 | `https://api.minimax.cn/v1` |
 
-> ⚠️ `models.js` 包含真实的 API Key，已被 `.gitignore` 排除，不会被提交到版本库。
+> ⚠️ **真实 API Key 只写在 `ak/key.md`**，`config/models.js` 在启动时从那里读取，自身不含凭据。`ak/` 与 `config/models.js` 都已被 `.gitignore` 排除，不会被提交到版本库。
 
-### 3. 准备工作目录
+> ⚠️ **分段视频走本机**，由 docker 容器 `vllmomni11446` 提供（跑的就是 `wan2.2-ti2v-5b` 本身）。该容器 `restart: "no"`，整机重启后不会自动拉起，用前确认：
+> ```bash
+> docker ps | grep vllmomni11446
+> # 没有就启动：cd /home/cfcloud/webapp/docker/vllmomni11446 && docker compose up -d
+> ```
+
+### 3. 配置产物目录
+
+产物**不写进 skill 源码目录**，统一落在 `config/paths.json` 定义的外部目录（按日期分组）：
 
 ```bash
-# 创建临时目录（用于存放中间文件）
-mkdir -p temp
-
-# 创建输出目录（用于存放最终视频）
-mkdir -p output
+# 复制路径配置模板并按本机实际情况修改 videoRoot
+cp config/paths.sample.json config/paths.json
+vim config/paths.json
 ```
+
+`config/paths.json` 同样是本机相关配置，已被 `.gitignore` 排除。
 
 ### 4. 验证配置
 
 ```bash
 # 检查配置文件是否存在
-ls -la config/models.js
+ls -la config/models.js config/paths.json ak/key.md
+
+# 检查本地视频服务是否在跑
+curl -s http://127.0.0.1:11446/v1/models
 
 # 检查 FFmpeg 是否安装（用于视频合并）
 ffmpeg -version
@@ -162,17 +184,17 @@ director 使用六步流程创建完整视频：
 
 根据分镜脚本的"配图关键词"生成关键帧图片：
 
-- **模型**：`qwen-image-flash`
+- **模型**：`MiniMax-H3-Image`（接口返回图片 URL，生成后立即下载）
 - **输出**：PNG 格式
-- **存储**：`temp/<作品名>/分段01-关键帧.png`, `分段02-关键帧.png`, ...
+- **存储**：`<作品名>/temp/images/分段01-关键帧.png`, `分段02-关键帧.png`, ...
 
 ### 步骤 4：生成分段视频
 
 根据关键帧图片生成 2-5 秒的视频片段：
 
-- **模型**：`wan2.2-ti2v-5b`
-- **输出**：MP4 格式
-- **存储**：`temp/<作品名>/分段01.mp4`, `分段02.mp4`, ...
+- **模型**：`wan2.2-ti2v-5b`（**本地视频服务**，`config.videoLocal`）
+- **输出**：MP4 格式（实际分辨率对齐到 32 的倍数：`720x1280` → `704x1280`，固定 24fps）
+- **存储**：`<作品名>/temp/videos/分段01.mp4`, `分段02.mp4`, ...
 
 ### 步骤 5：生成音频
 
@@ -182,39 +204,42 @@ director 使用六步流程创建完整视频：
 - **模型**：`mimo-v2.5-tts`
 - **音色**：从内置音色库选择
 - **输出**：WAV 格式
-- **存储**：`temp/<作品名>/分段01-旁白.wav`, `分段02-旁白.wav`, ...
+- **存储**：`<作品名>/temp/audio/分段01-旁白.wav`, `分段02-旁白.wav`, ...
 
 **背景音乐**：
-- **模型**：`music-2.6`
+- **来源**：由用户提供音频文件（本 skill 不配置音乐生成服务）
 - **输出**：MP3 格式
-- **存储**：`temp/<作品名>/背景音乐.mp3`
+- **存储**：`<作品名>/temp/audio/背景音乐.mp3`
 
 ### 步骤 6：合并输出
 
-使用 FFmpeg 将所有素材合并为最终视频（**过程内容统一在 `temp/<作品名>/` 文件夹内**，Prompt、关键帧、分段视频、音频与合并中间产物放同一处；**最终成片写入 `output/<作品名>/`，每次构建递增版本号**）：
+使用 FFmpeg 将所有素材合并为最终视频（**过程内容统一在 `<作品名>/temp/` 文件夹内并按素材类型分子目录**，Prompt、关键帧、分段视频、音频与合并中间产物放同一处；**最终成片写入 `<作品名>/`，每次构建递增版本号**）：
 
 ```bash
+# 下面用 WORK=<作品名> TEMP=$WORK/temp 表示；实际路径由 config/paths.js / config/paths.py 给出
+
 # 合并分段视频
-ffmpeg -f concat -safe 0 -i filelist.txt -c copy temp/<作品名>/merged_video.mp4
+ls "$TEMP"/videos/分段*.mp4 | sort > "$TEMP/video-list.txt"
+ffmpeg -f concat -safe 0 -i "$TEMP/video-list.txt" -c copy "$TEMP/合并视频.mp4"
 
 # 合并旁白音频
-ffmpeg -i "concat:分段01-旁白.wav|分段02-旁白.wav|..." -c copy temp/<作品名>/merged_voiceover.wav
+AUDIO_FILES=$(ls "$TEMP"/audio/分段*-旁白.wav | sort)
+ffmpeg -i "concat:$AUDIO_FILES" -c copy "$TEMP/合并旁白.wav"
 
 # 混合背景音乐和旁白（背景音乐音量 20%）
-ffmpeg -i merged_voiceover.wav -i 背景音乐.mp3 \
-  -filter_complex "[0:a]volume=1.0[v];[1:a]volume=0.2[m];[v][m]amix=inputs=2:duration=longest[out]" \
-  -map "[out]" temp/<作品名>/mixed_audio.wav
+ffmpeg -i "$TEMP/合并旁白.wav" -i "$TEMP/audio/背景音乐.mp3" \
+  -filter_complex "[0:a]volume=1.0[v];[1:a]aloop=loop=-1:size=2e+09,atrim=0:<总时长>,volume=0.2[m];[v][m]amix=inputs=2:duration=longest[out]" \
+  -map "[out]" "$TEMP/混合音频.wav"
 
-# 添加字幕
-ffmpeg -i merged_video.mp4 -vf "subtitles=字幕.srt" -c:a copy temp/<作品名>/video_with_subs.mp4
+# 合并音视频
+ffmpeg -i "$TEMP/合并视频.mp4" -i "$TEMP/混合音频.wav" \
+  -c:v copy -c:a aac -b:a 192k -ar 44100 -ac 2 -shortest "$TEMP/合并音视频.mp4"
 
-# 最终合并：输出到 output/<作品名>/，构建版本号递增，不覆盖旧版本
-mkdir -p "output/<作品名>"
-BUILD_N=$(( $(ls output/<作品名>/<作品名>-成片-*.mp4 2>/dev/null | wc -l) + 1 ))
-ffmpeg -i video_with_subs.mp4 -i mixed_audio.wav \
-  -c:v copy -c:a aac -b:a 192k \
-  -map 0:v:0 -map 1:a:0 \
-  "output/<作品名>/<作品名>-成片-v${BUILD_N}.mp4"
+# 烧录字幕，成片输出到 <作品名>/，构建版本号递增，不覆盖旧版本
+BUILD_N=$(( $(ls "$WORK"/<作品名>-成片-*.mp4 2>/dev/null | wc -l) + 1 ))
+ffmpeg -i "$TEMP/合并音视频.mp4" -vf "subtitles='$TEMP/subtitles/字幕.srt':charenc=UTF-8" \
+  -c:v libx264 -preset fast -crf 20 -c:a copy -r 30 \
+  "$WORK/<作品名>-成片-v${BUILD_N}.mp4"
 ```
 
 ## 使用示例
@@ -312,19 +337,28 @@ director 提供 17 种内置音色，覆盖男声、女声、童声和英文音�
 - [Storytime Animation](./modes/storytime-animation/) - 故事动画模式
 - [Cinematic Drama](./modes/cinematic-drama/) - 剧情影像模式
 - [Classical Poem](./modes/classical-poem/) - 古诗词丝帛视频模式
+- [Text-Image](./modes/text-image/) - 图文视频模式（尚未完成真实作品验证）
 
 ## 项目结构
 
 ```
 deep-video-director/
+├── ak/                    # 真实 API Key（本地私有，不提交）
+│   └── key.md             #   所有服务的密钥，models.js 从这里读
 ├── config/
-│   ├── models.js          # 模型配置（真实 API Key，不提交）
-│   └── models.sample.js   # 配置模板（提交到版本库）
+│   ├── models.js          # 模型配置（不提交）
+│   ├── models.sample.js   # 配置模板（提交到版本库）
+│   ├── key.sample.md      # 密钥模板（提交到版本库，复制成 ak/key.md）
+│   ├── paths.js           # 产物路径解析（Node）
+│   ├── paths.py           # 产物路径解析（Python）
+│   ├── paths.json         # 产物根目录（本机绝对路径，不提交）
+│   └── paths.sample.json  # 路径配置模板（提交到版本库）
 ├── modes/
 │   ├── animated-explainer/ # 动画解说模式
 │   ├── cinematic-drama/    # 剧情影像模式
 │   ├── classical-poem/     # 古诗词丝帛视频模式
-│   └── storytime-animation/# 故事动画模式
+│   ├── storytime-animation/# 故事动画模式
+│   └── text-image/          # 图文视频模式（布局库 + 决策/渲染/资产脚本）
 ├── references/
 │   ├── video-creation-workflow.md  # 完整流程指南
 │   ├── keyframe-generation-guide.md
@@ -333,41 +367,50 @@ deep-video-director/
 │   ├── voiceover-guide.md
 │   ├── video-merging-guide.md
 │   └── ...
-├── temp/                  # 过程内容（每支作品一个 temp/<作品名>/ 子文件夹，不提交）
-├── output/                # 最终成片（每支作品一个 output/<作品名>/ 子文件夹，不提交）
 ├── voices/                # 内置音色库
+├── bgm/                   # 共享背景音乐库（各 Mode 通用）
 ├── SKILL.md               # Agent Skill 定义
 └── README.md              # 本文件
 ```
+
+> 产物**不落在本目录**。所有过程文件与成片写到 `config/paths.json` 里的 `videoRoot`，按 `<videoRoot>/<YYYYMMDD>/<作品名>/` 组织，过程文件再按素材类型分 `temp/images|videos|audio|subtitles|docs`。
 
 ## 常见问题
 
 ### Q1: 如何获取 API Key？
 
-- **MIMO**：访问 https://mimo.mi.com/ 注册并获取
-- **MiniMax**：访问 https://www.minimaxi.com/ 注册并获取
-- **douzimi**：内网服务（图片 `http://192.168.110.88:11445`、视频 `http://192.168.110.88:11446`），联系服务管理员获取
+- **douzimi 网关**（文本/视觉）：联系服务管理员获取（端点 `http://cf.douzimi.com:58728/v1`）
+- **本地视频服务**（分段视频）：**不需要 Key**。跑在本机 docker 容器 `vllmomni11446`（`http://127.0.0.1:11446/v1`），用前确认容器在跑：`cd /home/cfcloud/webapp/docker/vllmomni11446 && docker compose up -d`
+- **MiniMax 图片**：访问 https://www.minimaxi.com/ 注册并获取（端点 `https://api.minimax.cn/v1`）
+- **MIMO**：访问 https://mimo.mi.com/ 注册并获取；`tp-` 开头的 Token Plan 密钥必须配对应区域端点（国内为 `token-plan-cn`）
 
-### Q2: models.js 和 models.sample.js 有什么区别？
+### Q2: models.js 和 models.sample.js 有什么区别？API Key 放哪？
 
-- `models.sample.js` 是配置模板，提交到版本库，不包含真实 Key
-- `models.js` 是真实配置，包含 API Key，被 `.gitignore` 排除
+- `models.sample.js` 是配置模板，提交到版本库；`models.js` 是本地配置，被 `.gitignore` 排除
+- **两者都不含真实 Key**：API Key 统一写在 `ak/key.md`（`ak/` 目录被 `.gitignore` 排除，不提交），`models.js` 启动时从那里读
+- 换 Key 只改 `ak/key.md`，不用动 `models.js`
+- 同理：`paths.sample.json` / `paths.json` 是产物路径的模板与真实配置（后者含本机绝对路径，也被 `.gitignore` 排除）
 
 ### Q3: 需要安装什么依赖？
 
-- **FFmpeg**：用于视频合并
+- **FFmpeg**：用于视频合并与图文视频合成
   - macOS: `brew install ffmpeg`
   - Ubuntu: `sudo apt install ffmpeg`
   - Windows: `winget install Gyan.FFmpeg`
+- **Python 3 + Pillow**：仅 Text-Image 模式需要（决策脚本与渲染脚本）
+  - `pip install Pillow`
+- **中文字体**：Text-Image 默认使用系统自带的 Songti SC Bold（衬线）与 Heiti SC Medium（黑体）；也可以把字体放进 `modes/text-image/assets/font/` 后运行 `scan_assets.py` 登记。
 
 ### Q4: 视频比例怎么选择？
 
-| 平台 | 推荐比例 |
-|------|---------|
-| 抖音、快手、TikTok | 9:16 竖屏 |
-| YouTube、B站 | 16:9 横屏 |
-| 小红书 | 3:4 竖版 |
-| Instagram | 1:1 方形 |
+| 平台 | 推荐比例 | 关键帧 size |
+|------|---------|-----------|
+| 抖音、快手、TikTok | 9:16 竖屏 | 720x1280 |
+| YouTube、B站 | 16:9 横屏 | 1280x720 |
+| 小红书 | 3:4 竖版 | 768x1024 |
+| Instagram | 1:1 方形 | 1024x1024 |
+
+size 必须落在 MiniMax 图片接口的面积区间 655,360 ~ 20,000,000 像素内，旧的 `576x1024` 会被拒绝。权威映射见 [关键帧生成指南](./references/keyframe-generation-guide.md)。
 
 ### Q5: 旁白音色怎么选择？
 

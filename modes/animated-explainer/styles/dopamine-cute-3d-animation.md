@@ -2,7 +2,7 @@
 
 ## 模型偏好
 
-- 关键帧与人物参考图统一使用[关键帧生成指南](../../../references/keyframe-generation-guide.md)规定的 qwen-image-flash（`config/models.js` 的 douzimi.image）；本风格的画面质量由本文件的文字规则保证，不生成独立画风参考图。
+- 关键帧与人物参考图统一使用[关键帧生成指南](../../../references/keyframe-generation-guide.md)规定的 MiniMax-H3-Image（`config/models.js` 的 `image`）；本风格的画面质量由本文件的文字规则保证，不生成独立画风参考图。
 - 模型名称与调用参数以 [config/models.js](../../../config/models.js) 与目标服务实时 schema 为准。模型不可用时应明确告知用户并重新确认，不静默替换。
 
 ## 稳定的视觉语言

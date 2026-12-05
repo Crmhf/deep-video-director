@@ -95,55 +95,61 @@ ffmpeg -f concat -safe 0 -i "$WORK/节拍-filelist.txt" -c copy "$WORK/merged_vi
 
 # 视频合并脚本
 # 用法: ./merge-video.sh <作品名>
+#
+# 目录约定（与 config/paths.js / config/paths.py 一致）：
+#   <videoRoot>/<YYYYMMDD>/<作品名>/temp/videos/    分段视频
+#   <videoRoot>/<YYYYMMDD>/<作品名>/temp/audio/     旁白 + 背景音乐
+#   <videoRoot>/<YYYYMMDD>/<作品名>/temp/subtitles/ 字幕.srt
+#   <videoRoot>/<YYYYMMDD>/<作品名>/temp/            合并中间产物
+#   <videoRoot>/<YYYYMMDD>/<作品名>/                成片（版本号递增）
+#
+# videoRoot 取自 config/paths.json；这里用 node 读出来，避免两处各写一份。
 
 set -e
 
-# 配置（过程内容在 temp/<作品名>/，成片写入 output/<作品名>/，构建版本递增）
 WORK_NAME="${1:?请传入作品名}"
-TEMP_DIR="./temp/$WORK_NAME"
-OUTPUT_DIR="./output/$WORK_NAME"
+VIDEO_ROOT="$(node -p "require('./config/paths.json').videoRoot")"
+DATE_DIR="$VIDEO_ROOT/$(date +%Y%m%d)"
+WORK_DIR="$DATE_DIR/$WORK_NAME"
+TEMP_DIR="$WORK_DIR/temp"
+OUTPUT_DIR="$WORK_DIR"
 
-# 创建输出目录
-mkdir -p "$OUTPUT_DIR"
+mkdir -p "$TEMP_DIR" "$TEMP_DIR/subtitles" "$OUTPUT_DIR"
 
 # 步骤 1: 合并分段视频
 echo "步骤 1: 合并分段视频..."
-ls "$TEMP_DIR"/分段*.mp4 | sort | sed 's/^/file /' > "$TEMP_DIR/filelist.txt"
-ffmpeg -f concat -safe 0 -i "$TEMP_DIR/filelist.txt" -c copy "$TEMP_DIR/merged_video.mp4"
+ls "$TEMP_DIR"/videos/分段*.mp4 | sort | sed 's/^/file /' > "$TEMP_DIR/video-list.txt"
+ffmpeg -f concat -safe 0 -i "$TEMP_DIR/video-list.txt" -c copy "$TEMP_DIR/合并视频.mp4"
 
 # 步骤 2: 合并旁白音频
 echo "步骤 2: 合并旁白音频..."
-AUDIO_FILES=$(ls "$TEMP_DIR"/分段*-旁白.wav | sort | tr '\n' '|' | sed 's/|$//')
-ffmpeg -i "concat:$AUDIO_FILES" -c copy "$TEMP_DIR/merged_voiceover.wav"
+AUDIO_FILES=$(ls "$TEMP_DIR"/audio/分段*-旁白.wav | sort | tr '\n' '|' | sed 's/|$//')
+ffmpeg -i "concat:$AUDIO_FILES" -c copy "$TEMP_DIR/合并旁白.wav"
 
 # 步骤 3: 混合背景音乐和旁白
 echo "步骤 3: 混合背景音乐和旁白..."
-ffmpeg -i "$TEMP_DIR/merged_voiceover.wav" -i "$TEMP_DIR/背景音乐.mp3" \
-  -filter_complex "[0:a]volume=1.0[voice];[1:a]volume=0.2[music];[voice][music]amix=inputs=2:duration=longest[out]" \
-  -map "[out]" "$TEMP_DIR/mixed_audio.wav"
+ffmpeg -i "$TEMP_DIR/合并旁白.wav" -i "$TEMP_DIR/audio/背景音乐.mp3" \
+  -filter_complex "[0:a]volume=1.0[voice];[1:a]aloop=loop=-1:size=2e+09,volume=0.2[music];[voice][music]amix=inputs=2:duration=longest[out]" \
+  -map "[out]" "$TEMP_DIR/混合音频.wav"
 
-# 步骤 4: 添加字幕（如果存在）
-if [ -f "$TEMP_DIR/字幕.srt" ]; then
-  echo "步骤 4: 添加字幕..."
-  ffmpeg -i "$TEMP_DIR/merged_video.mp4" \
-    -vf "subtitles=$TEMP_DIR/字幕.srt:force_style='FontSize=24,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2'" \
-    -c:a copy "$TEMP_DIR/video_with_subs.mp4"
-  VIDEO_INPUT="$TEMP_DIR/video_with_subs.mp4"
-else
-  VIDEO_INPUT="$TEMP_DIR/merged_video.mp4"
-fi
+# 步骤 4: 合并音视频
+echo "步骤 4: 合并音视频..."
+ffmpeg -i "$TEMP_DIR/合并视频.mp4" -i "$TEMP_DIR/混合音频.wav" \
+  -c:v copy -c:a aac -b:a 192k -ar 44100 -ac 2 -shortest "$TEMP_DIR/合并音视频.mp4"
 
-# 步骤 5: 最终合并（构建版本号递增，不覆盖旧版本）
-echo "步骤 5: 最终合并..."
+# 步骤 5: 烧录字幕并出片（构建版本号递增，不覆盖旧版本）
+echo "步骤 5: 烧录字幕并出片..."
 BUILD_N=$(( $(ls "$OUTPUT_DIR"/${WORK_NAME}-成片-*.mp4 2>/dev/null | wc -l) + 1 ))
 OUTPUT_FILE="${WORK_NAME}-成片-v${BUILD_N}.mp4"
-ffmpeg -i "$VIDEO_INPUT" -i "$TEMP_DIR/mixed_audio.wav" \
-  -c:v copy -c:a aac -b:a 192k \
-  -map 0:v:0 -map 1:a:0 \
+ffmpeg -i "$TEMP_DIR/合并音视频.mp4" \
+  -vf "subtitles=$TEMP_DIR/subtitles/字幕.srt:charenc=UTF-8" \
+  -c:v libx264 -preset fast -crf 20 -c:a copy -r 30 \
   "$OUTPUT_DIR/$OUTPUT_FILE"
 
 echo "✅ 视频合并完成: $OUTPUT_DIR/$OUTPUT_FILE"
 ```
+
+> 中间产物的文件名（`合并视频.mp4` / `合并旁白.wav` / `混合音频.wav` / `合并音视频.mp4` / `video-list.txt`）与 `scripts/classical-poem/merge-video.js` 保持一致，两条路线可以互相接手。
 
 ## FFmpeg 参数说明
 
