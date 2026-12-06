@@ -104,8 +104,10 @@
 | `duration` | 成片时长；省略时取主体视频全长 |
 | `subject.path` | 主体视频路径（绝对路径，或相对「作品 temp 目录 → 作品目录 → 当前工作目录」） |
 | `subject.aspect` | `16:9` / `4:3` / `3:2` / `1:1` / `auto`（auto 夹在 1.0–1.78） |
-| `subject.fit` | `cover`（默认，缩放后居中裁切）/ `contain`（完整放入并补边） |
+| `subject.fit` | `cover`（默认，缩放后居一裁切）/ `contain`（完整放入并补边） |
 | `subject.start` | 从主体视频第几秒开始取 |
+| `subject.delogo` | 擦除主体水印/台标：`"x=1220:y=50:w=172:h=74"`（按**源片原始坐标**）或这种字符串的数组；不写则保留水印 |
+| `subject.duration` | 主体截取时长（秒）；缺省取 `duration` |
 | `subject.keep_audio` | 是否保留主体原声，默认 `true` |
 | `subject.audio_volume` | 主体原声音量，默认 `1.0` |
 | `band.style` | `solid` / `gradient` / `blur`；其余 `band.*` 参数见 [样式规范](band-style-guide.md) |
@@ -113,6 +115,7 @@
 | `brand_image` | 品牌标识图片（PNG 带透明通道），优先于 `text.brand` |
 | `subtitles.path` | 需要补烧的 srt/ass，只烧在主体区 |
 | `subtitles.force_style` | libass 样式串，例如 `FontName=Noto Sans CJK SC,FontSize=18` |
+| `subtitles.speech_driven` | `true` 时字幕**只在有人说话时出现**：按语音分段逐句出、无声处留空 |
 | `bgm.path` / `bgm.volume` | 可选背景音乐与音量（默认 0.2） |
 | `fade.video_in` / `video_out` | 成片首尾画面淡入淡出秒数 |
 | `fade.audio_in` / `audio_out` | 音频淡入淡出秒数 |

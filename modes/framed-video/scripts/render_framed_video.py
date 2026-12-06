@@ -336,6 +336,14 @@ def build_command(spec: dict, geo: dict, cw: int, ch: int, fps: int, duration: f
     else:
         subj_chain = (f"fps={fps},scale={cw}:{hs}:force_original_aspect_ratio=increase,"
                       f"crop={cw}:{hs},setsar=1")
+    # 主体水印/台标擦除:subject.delogo = "x=..:y=..:w=..:h=.." 或这种字符串的数组。
+    # 必须插在 scale 之前,按**源片原始坐标**给(不是显示坐标)。
+    delogo = subj.get("delogo")
+    if delogo:
+        boxes = delogo if isinstance(delogo, list) else [delogo]
+        dl = ",".join(f"delogo={b}" for b in boxes if b)
+        if dl:
+            subj_chain = subj_chain.replace(f"fps={fps},", f"fps={fps},{dl},", 1)
     subs = spec.get("subtitles") or {}
     if subs.get("path") and os.path.exists(subs["path"]):
         style = subs.get("force_style")

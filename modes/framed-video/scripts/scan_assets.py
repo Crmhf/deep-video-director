@@ -79,25 +79,33 @@ def scan() -> dict:
     for kind, exts in (("bgm", BGM_EXT), ("font", FONT_EXT), ("pic", PIC_EXT)):
         d = BGM_DIR if kind == "bgm" else os.path.join(ASSETS, kind)
         os.makedirs(d, exist_ok=True)
-        for name in sorted(os.listdir(d)):
-            if not name.lower().endswith(exts):
-                continue
-            path = os.path.join(d, name)
-            item = {
-                "name": name,
-                "path": os.path.relpath(path, SKILL_ROOT),
-                "bytes": os.path.getsize(path),
-                "sha256": sha256(path),
-            }
-            if kind == "bgm":
-                item["duration"] = audio_duration(path)
-            elif kind == "font":
-                item["family"] = font_family(path)
-                item["role"] = font_role(name, aliases)
-            else:
-                with Image.open(path) as im:
-                    item["width"], item["height"] = im.size
-            reg[kind].append(item)
+        # 递归子目录:bgm/ 下按风格分了多个库(如「中国风纯音乐---386首」),
+        # 非递归会让整库进不了清单,选曲时根本看不见。
+        for root, dirs, files in os.walk(d):
+            dirs.sort()
+            group = os.path.relpath(root, d)
+            group = "" if group == "." else group
+            for name in sorted(files):
+                if not name.lower().endswith(exts):
+                    continue
+                path = os.path.join(root, name)
+                item = {
+                    "name": name,
+                    "path": os.path.relpath(path, SKILL_ROOT),
+                    "bytes": os.path.getsize(path),
+                    "sha256": sha256(path),
+                }
+                if group:
+                    item["group"] = group
+                if kind == "bgm":
+                    item["duration"] = audio_duration(path)
+                elif kind == "font":
+                    item["family"] = font_family(path)
+                    item["role"] = font_role(name, aliases)
+                else:
+                    with Image.open(path) as im:
+                        item["width"], item["height"] = im.size
+                reg[kind].append(item)
     return reg
 
 
@@ -125,19 +133,31 @@ def write_markdown(reg: dict, path: str) -> None:
             out.append("")
             continue
         head = ["文件"] + cols + ["sha256 前 12 位"]
-        out.append("| " + " | ".join(head) + " |")
-        out.append("|" + "|".join(["---"] * len(head)) + "|")
+        groups = []
         for it in items:
-            row = [BT + it["name"] + BT]
-            if kind == "bgm":
-                row += ["%ss" % it["duration"], "%d KB" % (it["bytes"] / 1024)]
-            elif kind == "font":
-                row += [it["family"], it["role"], "%d KB" % (it["bytes"] / 1024)]
-            else:
-                row += ["%dx%d" % (it["width"], it["height"]), "%d KB" % (it["bytes"] / 1024)]
-            row.append(it["sha256"][:12])
-            out.append("| " + " | ".join(row) + " |")
-        out.append("")
+            g = it.get("group", "")
+            if not any(x[0] == g for x in groups):
+                groups.append((g, []))
+            for gi, (gg, lst) in enumerate(groups):
+                if gg == g:
+                    groups[gi][1].append(it)
+        for g, lst in groups:
+            if kind == "bgm" and g:
+                out.append("### 曲库：" + g + "（%d 首）" % len(lst))
+                out.append("")
+            out.append("| " + " | ".join(head) + " |")
+            out.append("|" + "|".join(["---"] * len(head)) + "|")
+            for it in lst:
+                row = [BT + it["name"] + BT]
+                if kind == "bgm":
+                    row += ["%ss" % it["duration"], "%d KB" % (it["bytes"] / 1024)]
+                elif kind == "font":
+                    row += [it["family"], it["role"], "%d KB" % (it["bytes"] / 1024)]
+                else:
+                    row += ["%dx%d" % (it["width"], it["height"]), "%d KB" % (it["bytes"] / 1024)]
+                row.append(it["sha256"][:12])
+                out.append("| " + " | ".join(row) + " |")
+            out.append("")
     out += [
         "## 参考截图的来源",
         "",
@@ -151,6 +171,9 @@ def write_markdown(reg: dict, path: str) -> None:
         "- 字体归类：文件名含 " + BT + "serif/song/宋" + BT + " 归衬线，含 " + BT + "sans/hei/黑" + BT + " 归黑体；" + BT + "未归类" + BT + " 的字体不会被自动使用，需要改名或改 " + BT + "layouts.json" + BT + " 的 " + BT + "fonts.user_alias" + BT + "。",
         "- 本 Mode 默认只用黑体粗体；未放字体时回退到系统 Noto CJK。",
         "- 背景音乐放在技能根目录 " + BT + "bgm/" + BT + "（与 " + BT + "voices/" + BT + " 同级，技能级共享，各 Mode 均可取用）。本 Mode 的 BGM 只是可选叠加层，默认保留主体原声。",
+        "- " + BT + "bgm/" + BT + " 下按风格分了多个曲库（子目录），清单里按曲库分组列出；选曲先看曲库名再挑具体曲目。",
+        "- 叙事类内容（有旁白）一律选**无人声纯音乐**：人声轨会压过台词。BGM 音量默认 0.2，"
+        "有旁白时建议降到 **0.05–0.08**，以台词为主。",
         "",
     ]
     with open(path, "w", encoding="utf-8") as f:
