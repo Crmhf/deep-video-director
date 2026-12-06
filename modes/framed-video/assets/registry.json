@@ -1,0 +1,226 @@
+{
+  "bgm": [
+    {
+      "name": "01【人声干声】睡前静思-人民日报夜读.mp3",
+      "path": "bgm/01【人声干声】睡前静思-人民日报夜读.mp3",
+      "bytes": 238907,
+      "sha256": "07054e33d9f0ebd4a56eca24aec87a8fe78b3add3d1df6b862407dba70988c50",
+      "duration": 9.93
+    },
+    {
+      "name": "02【人声干声】逆境蓄力-逆势不拆心中者.mp3",
+      "path": "bgm/02【人声干声】逆境蓄力-逆势不拆心中者.mp3",
+      "bytes": 149882,
+      "sha256": "787078fc9cacbb2518f1ccd5a3f4ad7ec8cef1a87d8e24c471bf80845c389995",
+      "duration": 6.22
+    },
+    {
+      "name": "03【人声干声】冥想放松-水面波光.mp3",
+      "path": "bgm/03【人声干声】冥想放松-水面波光.mp3",
+      "bytes": 367430,
+      "sha256": "789ce53add530db4dac09b7046f85b1936de9430a070666f95beace595bf3a4a",
+      "duration": 15.28
+    },
+    {
+      "name": "04【人声干声】对古文理解-塞翁失马·命运伏笔.mp3",
+      "path": "bgm/04【人声干声】对古文理解-塞翁失马·命运伏笔.mp3",
+      "bytes": 255835,
+      "sha256": "9bc04e869dad6bff1ba45be7a85fe6053ac2fcde68e96dab6d41ea4a97d4c5a3",
+      "duration": 10.63
+    },
+    {
+      "name": "05【人声干声】对古文理解-苏轼文论·心有多大世界就有多高.mp3",
+      "path": "bgm/05【人声干声】对古文理解-苏轼文论·心有多大世界就有多高.mp3",
+      "bytes": 311632,
+      "sha256": "2720e67d566818aba498e9ca9a90ba363c6244a6a2a6876bb3096db460e2ab6b",
+      "duration": 12.96
+    },
+    {
+      "name": "06【人声干声】影视原声-先救自己再谈慈悲.mp3",
+      "path": "bgm/06【人声干声】影视原声-先救自己再谈慈悲.mp3",
+      "bytes": 219472,
+      "sha256": "de513e7deaa36389aaad0af80200e534b2ea9ab3c205677c5563595287513a22",
+      "duration": 9.12
+    },
+    {
+      "name": "07【人声干声】演讲实况-见面会商业分享.mp3",
+      "path": "bgm/07【人声干声】演讲实况-见面会商业分享.mp3",
+      "bytes": 277151,
+      "sha256": "442aadfa310501c4408a2f4fdfd0e47d0bff311a862ab9fc3e99cb0fd602f687",
+      "duration": 11.52
+    },
+    {
+      "name": "08【人声干声】对古文理解-苏轼定风波·一蓑烟雨任平生.mp3",
+      "path": "bgm/08【人声干声】对古文理解-苏轼定风波·一蓑烟雨任平生.mp3",
+      "bytes": 649552,
+      "sha256": "eb91f5555030e4dd92e0be76814865f49427311a2b27b5f4471b506cc391239d",
+      "duration": 27.04
+    },
+    {
+      "name": "09【人声干声】取舍思考-历经千帆方知取舍.mp3",
+      "path": "bgm/09【人声干声】取舍思考-历经千帆方知取舍.mp3",
+      "bytes": 309124,
+      "sha256": "06db78b87244e1add68bc1f81a84e30d73cefa77aaf11cbb22d27dfdf151121e",
+      "duration": 12.85
+    },
+    {
+      "name": "10【人声干声】职场沟通-善意的批评与情绪投射.mp3",
+      "path": "bgm/10【人声干声】职场沟通-善意的批评与情绪投射.mp3",
+      "bytes": 225742,
+      "sha256": "b82e2318e970f1ff0cce1af76ba83287f5e658497146231a8a25095ce02ae53a",
+      "duration": 9.38
+    },
+    {
+      "name": "11【人声干声】孤独前行-走好自己的路.mp3",
+      "path": "bgm/11【人声干声】孤独前行-走好自己的路.mp3",
+      "bytes": 169944,
+      "sha256": "fe33edf1c73e74ecc9aa519f406b3438dead5bfc58d0a602e7101df79006cd79",
+      "duration": 7.05
+    },
+    {
+      "name": "12【人声干声】温柔疗愈-人生最美好的七份礼物.mp3",
+      "path": "bgm/12【人声干声】温柔疗愈-人生最美好的七份礼物.mp3",
+      "bytes": 181856,
+      "sha256": "c0c7a27f96695f7aa68bb4e988412a4eb3db7c205ec0c0fed2422997d54983f3",
+      "duration": 7.55
+    },
+    {
+      "name": "ri-zhong-yue-man-gufeng-01.mp3",
+      "path": "bgm/ri-zhong-yue-man-gufeng-01.mp3",
+      "bytes": 903052,
+      "sha256": "84f647fda80d94be4511d53e4f6c0b0d5ec45298ba67d83aadb484f3cf1fe7c4",
+      "duration": 56.4
+    }
+  ],
+  "font": [],
+  "pic": [
+    {
+      "name": "ref-F1-居中主体式-上区.png",
+      "path": "modes/framed-video/assets/pic/ref-F1-居中主体式-上区.png",
+      "bytes": 135277,
+      "sha256": "09d6ee2e3c7c5c9785552d2eaedb345d95fe3c05e3f2916858b131ec8c1bc70b",
+      "width": 720,
+      "height": 280
+    },
+    {
+      "name": "ref-F1-居中主体式-下区.png",
+      "path": "modes/framed-video/assets/pic/ref-F1-居中主体式-下区.png",
+      "bytes": 42944,
+      "sha256": "6260e1aa623110982642a5c6200ea11200f17d40c7138dac40942f6ab944c5ff",
+      "width": 720,
+      "height": 280
+    },
+    {
+      "name": "ref-F1-居中主体式-主体区.png",
+      "path": "modes/framed-video/assets/pic/ref-F1-居中主体式-主体区.png",
+      "bytes": 714739,
+      "sha256": "12286d3d53dec3e1c1457be4c6f8c799b1a6134f54598479e378532c509d05e9",
+      "width": 720,
+      "height": 720
+    },
+    {
+      "name": "ref-F1-居中主体式-全帧-画面署名.png",
+      "path": "modes/framed-video/assets/pic/ref-F1-居中主体式-全帧-画面署名.png",
+      "bytes": 444353,
+      "sha256": "622744726bc1fecd1c7e347a94c078ede228156678c6d9a455c9ae3090166195",
+      "width": 540,
+      "height": 960
+    },
+    {
+      "name": "ref-F1-居中主体式-全帧.png",
+      "path": "modes/framed-video/assets/pic/ref-F1-居中主体式-全帧.png",
+      "bytes": 596634,
+      "sha256": "6860be0a38f2df9a5116795f94ff463e4d6b5c185e509d661972158cb1c5f794",
+      "width": 540,
+      "height": 960
+    },
+    {
+      "name": "ref-F1-居中主体式-实测标注.png",
+      "path": "modes/framed-video/assets/pic/ref-F1-居中主体式-实测标注.png",
+      "bytes": 599717,
+      "sha256": "0171e520af594b92e85759561ed33c36bd427b306635ff5bea68c240024ceff8",
+      "width": 540,
+      "height": 960
+    },
+    {
+      "name": "ref-F2-标题品牌区-上区.png",
+      "path": "modes/framed-video/assets/pic/ref-F2-标题品牌区-上区.png",
+      "bytes": 121146,
+      "sha256": "07f7841c345909b7e5f7295bca437e179fae5b5190a635adcbc27226ae402fe2",
+      "width": 1080,
+      "height": 475
+    },
+    {
+      "name": "ref-F2-标题品牌区-下区.png",
+      "path": "modes/framed-video/assets/pic/ref-F2-标题品牌区-下区.png",
+      "bytes": 239169,
+      "sha256": "ed8c3bd5ed912b0fbc92a307ac23f32700e16025f03ebc6acf1cbbaa0d3e2dcb",
+      "width": 1080,
+      "height": 698
+    },
+    {
+      "name": "ref-F2-标题品牌区-主体区.png",
+      "path": "modes/framed-video/assets/pic/ref-F2-标题品牌区-主体区.png",
+      "bytes": 390508,
+      "sha256": "554759f5bd559ec37425ba52371e2ab9ce5392e20812317ba7be61c400a2b796",
+      "width": 1080,
+      "height": 747
+    },
+    {
+      "name": "ref-F2-标题品牌区-全帧.png",
+      "path": "modes/framed-video/assets/pic/ref-F2-标题品牌区-全帧.png",
+      "bytes": 297306,
+      "sha256": "fd14f5e958eaa0c648c2ffa244904b151e2a6d903fa19040baab1d63c99e1d79",
+      "width": 540,
+      "height": 960
+    },
+    {
+      "name": "ref-F2-标题品牌区-实测标注.png",
+      "path": "modes/framed-video/assets/pic/ref-F2-标题品牌区-实测标注.png",
+      "bytes": 303769,
+      "sha256": "bcdad3e84a6fbcd91c26d02ae2af9fb7077c98e126a8cb1538f20ed5f6ee739d",
+      "width": 540,
+      "height": 960
+    },
+    {
+      "name": "ref-F3-标题标识区-上区.png",
+      "path": "modes/framed-video/assets/pic/ref-F3-标题标识区-上区.png",
+      "bytes": 163273,
+      "sha256": "97ec5ca6143af45c407f08deb061b2a29ffe20aa787e22f527f605df2e09a4c6",
+      "width": 720,
+      "height": 325
+    },
+    {
+      "name": "ref-F3-标题标识区-下区.png",
+      "path": "modes/framed-video/assets/pic/ref-F3-标题标识区-下区.png",
+      "bytes": 94088,
+      "sha256": "82c22350b38baac91260846e5a682877008362bb331e4830e6a694adb288283c",
+      "width": 720,
+      "height": 413
+    },
+    {
+      "name": "ref-F3-标题标识区-主体区.png",
+      "path": "modes/framed-video/assets/pic/ref-F3-标题标识区-主体区.png",
+      "bytes": 354869,
+      "sha256": "e2548a40d7e036cab773512694ad58fe025400d40760c3cd38113c8f52982fe0",
+      "width": 720,
+      "height": 542
+    },
+    {
+      "name": "ref-F3-标题标识区-全帧.png",
+      "path": "modes/framed-video/assets/pic/ref-F3-标题标识区-全帧.png",
+      "bytes": 435459,
+      "sha256": "8ae38148113b9e80e16a1a8111c50df7f6273f67780b6251a668e407e60f340b",
+      "width": 540,
+      "height": 960
+    },
+    {
+      "name": "ref-F3-标题标识区-实测标注.png",
+      "path": "modes/framed-video/assets/pic/ref-F3-标题标识区-实测标注.png",
+      "bytes": 432351,
+      "sha256": "cfd3cb6f1c2823760370326197a79f2ec0e715f5eaf839f124a721cb3709e15a",
+      "width": 540,
+      "height": 960
+    }
+  ]
+}

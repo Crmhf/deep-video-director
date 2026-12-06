@@ -1,0 +1,55 @@
+{
+  "_说明": "装框视频规格示例。所有百分比字段都是画布高度/宽度的百分比，与分辨率无关。复制后按作品改名，subject.path / bgm.path / output 需要补全。",
+  "work": "示例装框视频",
+  "layout": "F2",
+  "canvas": {
+    "ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "duration": 21.7,
+  "subject": {
+    "path": "videos/主体.mp4",
+    "aspect": "auto",
+    "fit": "cover",
+    "start": 0,
+    "keep_audio": true,
+    "audio_volume": 1.0
+  },
+  "band": {
+    "style": "solid",
+    "top_color": "#213466",
+    "bottom_color": "#31437B"
+  },
+  "text": {
+    "title": "徐新谈投资",
+    "subtitle": "创业不要犹豫",
+    "brand": "VCA",
+    "brand_sub": "投资分析师",
+    "tagline": "学投资大咖风采\n培养并认证股权投资菁英人才",
+    "credit": "素材来源：网络"
+  },
+  "brand_image": "",
+  "subtitles": {
+    "path": "",
+    "force_style": ""
+  },
+  "bgm": {
+    "path": "",
+    "volume": 0.2
+  },
+  "fade": {
+    "video_in": 0,
+    "video_out": 0,
+    "audio_in": 0,
+    "audio_out": 0
+  },
+  "text_fade": {
+    "start": 0,
+    "duration": 0
+  },
+  "overrides": {},
+  "layout_overrides": {},
+  "output": ""
+}

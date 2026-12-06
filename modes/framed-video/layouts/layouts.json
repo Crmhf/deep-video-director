@@ -1,0 +1,245 @@
+{
+  "_说明": "本布局库的全部参数来自 3 个参考视频的实测（2026-12-05）。几何按「画布 9:16 + 主体比例」推导：主体区永远满宽，主体区高度 = 画布宽 ÷ 主体比例；剩余高度按 top_ratio 分给上下区。字号一律由「墨迹宽度 ÷ 字数」反推（中文全角标点按 1 个字宽计），位置按「墨迹包围盒」对齐，因此与分辨率无关。参考截图见 assets/pic/。",
+  "canvas": {
+    "default_ratio": "9:16",
+    "fps": 30,
+    "fps_note": "spec.canvas.fps 省略时沿用主体视频的帧率，避免音画错位；参考视频为 24–30fps。",
+    "ratios": {
+      "9:16": [1080, 1920]
+    },
+    "ratio_note": "本 Mode 的画布固定为 9:16 竖屏容器；需要 720x1280 时在 spec.canvas 里写 width/height 覆盖。"
+  },
+  "min_font_pct": 1.8,
+  "min_font_note": "字号下限按块校验；带 allow_small 的块是来源/署名与品牌副标等小字，不承载正文信息，允许低于下限。",
+  "subject": {
+    "aspects": {
+      "16:9": 1.7778,
+      "4:3": 1.3333,
+      "3:2": 1.5,
+      "1:1": 1.0
+    },
+    "aspect_note": "auto 表示沿用主体视频自身比例（夹在 1.0–1.78 之间）。参考实测：F1 主体 1:1、F3 主体 4:3、F2 主体 1.446（约 3:2 略宽）。",
+    "fit": {
+      "cover": "缩放后居中裁切，填满主体区（默认）",
+      "contain": "完整放入主体区，四周用上下区底色补边"
+    }
+  },
+  "colors": {
+    "title_white": "#F8F8F8",
+    "title_yellow": "#F8D800",
+    "stroke_dark": "#1A1A1A",
+    "cream": "#D8D0BC",
+    "credit_light": "#A4B0C8",
+    "band_blue_top": "#213466",
+    "band_blue_bottom": "#31437B",
+    "band_navy_top": "#030814",
+    "band_navy_bottom": "#08183C",
+    "band_navy_accent": "#09337D"
+  },
+  "fonts": {
+    "serif": {
+      "candidates": ["/Library/Fonts/SourceHanSerifSC-Bold.otf", "/System/Library/Fonts/Supplemental/Songti.ttc#1", "/System/Library/Fonts/Songti.ttc#1", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", "/usr/share/fonts/truetype/arphic/uming.ttc"]
+    },
+    "sans": {
+      "candidates": ["/Library/Fonts/SourceHanSansSC-Medium.otf", "/System/Library/Fonts/STHeiti Medium.ttc#1", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]
+    },
+    "user_dir": "assets/font",
+    "user_alias": {
+      "serif": ["serif", "song", "宋", "宋体"],
+      "sans": ["sans", "hei", "黑", "黑体"]
+    }
+  },
+  "layouts": {
+    "F1": {
+      "name": "居中主体式",
+      "reference": "assets/pic/ref-F1-居中主体式-全帧.png",
+      "reference_video": "720x1280 / 9:16 / 16.9s / 主体 1:1 居中，上下区等高",
+      "summary": "1:1 主体居中，上下区等高；上下区用主体视频模糊拉伸铺满，标题白字带深描边、副标题黄色；下区只放右下角来源/署名小字。",
+      "top_ratio": 0.5,
+      "default_subject_aspect": "1:1",
+      "band": {
+        "style": "blur",
+        "blur_sigma_pct": 3.0,
+        "brightness": 1.0,
+        "saturation": 1.0
+      },
+      "band_stack": {
+        "top": {"align_v": "center", "pad_pct": 0},
+        "bottom": {"align_v": "top", "pad_pct": 0}
+      },
+      "max_lines": {"title": 2, "subtitle": 2, "credit": 1},
+      "blocks": [
+        {
+          "role": "title", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 3.6, "max_width_pct": 92,
+          "color": "#F8F8F8", "stroke_pct": 0.32, "stroke_color": "#1A1A1A",
+          "gap_before_pct": 0
+        },
+        {
+          "role": "subtitle", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 3.2, "max_width_pct": 92,
+          "color": "#F8D800", "stroke_pct": 0.32, "stroke_color": "#1A1A1A",
+          "gap_before_pct": 1.9
+        },
+        {
+          "role": "credit", "band": "bottom", "kind": "text",
+          "align": "right", "x_pct": 94.4,
+          "font": "sans", "size_pct": 1.57, "max_width_pct": 60,
+          "color": "#F8F8F8", "stroke_pct": 0.14, "stroke_color": "#1A1A1A",
+          "allow_small": true,
+          "align_v": "bottom", "pad_pct": 1.8
+        }
+      ]
+    },
+    "F2": {
+      "name": "标题品牌区式",
+      "reference": "assets/pic/ref-F2-标题品牌区-全帧.png",
+      "reference_video": "1080x1920 / 9:16 / 21.7s / 主体 1.446:1，上区 24.7%、下区 36.4%",
+      "summary": "上区两行标题（白 + 黄）贴底；下区是品牌区：标识 + 副标 + 两行标语，底部左下角放来源小字。上下区为两段不同的实心蓝。",
+      "top_ratio": 0.405,
+      "default_subject_aspect": "3:2",
+      "band": {
+        "style": "solid",
+        "top_color": "#213466",
+        "bottom_color": "#31437B"
+      },
+      "band_stack": {
+        "top": {"align_v": "bottom", "pad_pct": 1.9},
+        "bottom": {"align_v": "top", "pad_pct": 3.3}
+      },
+      "max_lines": {"title": 2, "subtitle": 2, "brand": 1, "brand_sub": 1, "tagline": 2, "credit": 1},
+      "blocks": [
+        {
+          "role": "title", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 4.03, "max_width_pct": 88,
+          "color": "#F8F8F8", "stroke_pct": 0,
+          "gap_before_pct": 0
+        },
+        {
+          "role": "subtitle", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 4.91, "max_width_pct": 92,
+          "color": "#F8D800", "stroke_pct": 0,
+          "gap_before_pct": 1.41
+        },
+        {
+          "role": "brand", "band": "bottom", "kind": "brand",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 3.3, "height_pct": 2.4, "max_width_pct": 60,
+          "color": "#F8F8F8", "stroke_pct": 0,
+          "gap_before_pct": 0
+        },
+        {
+          "role": "brand_sub", "band": "bottom", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 1.89, "max_width_pct": 60,
+          "color": "#F8F8F8", "stroke_pct": 0,
+          "gap_before_pct": 1.67
+        },
+        {
+          "role": "tagline", "band": "bottom", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 3.95, "max_width_pct": 94,
+          "color": "#D8D0BC", "stroke_pct": 0,
+          "gap_before_pct": 3.07,
+          "line_gap_pct": 2.4
+        },
+        {
+          "role": "credit", "band": "bottom", "kind": "text",
+          "align": "left", "x_pct": 2.2,
+          "font": "sans", "size_pct": 1.32, "max_width_pct": 60,
+          "color": "#A4B0C8", "stroke_pct": 0,
+          "allow_small": true,
+          "align_v": "bottom", "pad_pct": 2.1
+        }
+      ]
+    },
+    "F3": {
+      "name": "标题标识区式",
+      "reference": "assets/pic/ref-F3-标题标识区-全帧.png",
+      "reference_video": "720x1280 / 9:16 / 40.5s / 主体 4:3，上区 25.4%、下区 32.3%",
+      "summary": "上区两行等大黄字（带黑描边）贴底；下区只放标识与一行副标，其余留白。上下区为深蓝渐变。",
+      "top_ratio": 0.44,
+      "default_subject_aspect": "4:3",
+      "band": {
+        "style": "gradient",
+        "top_colors": ["#030814", "#050A20"],
+        "bottom_colors": ["#08183C", "#09337D", "#062D70"],
+        "decor": "arcs"
+      },
+      "band_stack": {
+        "top": {"align_v": "bottom", "pad_pct": 3.1},
+        "bottom": {"align_v": "top", "pad_pct": 3.4}
+      },
+      "max_lines": {"title": 2, "subtitle": 2, "brand": 1, "brand_sub": 1, "credit": 1},
+      "blocks": [
+        {
+          "role": "title", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 4.8, "max_width_pct": 95,
+          "color": "#F8D800", "stroke_pct": 0.3, "stroke_color": "#000000",
+          "gap_before_pct": 0
+        },
+        {
+          "role": "subtitle", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 4.84, "max_width_pct": 95,
+          "color": "#F8D800", "stroke_pct": 0.3, "stroke_color": "#000000",
+          "gap_before_pct": 0.86
+        },
+        {
+          "role": "brand", "band": "bottom", "kind": "brand",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 4.2, "height_pct": 3.44, "max_width_pct": 70,
+          "color": "#F8F8F8", "stroke_pct": 0,
+          "gap_before_pct": 0
+        },
+        {
+          "role": "brand_sub", "band": "bottom", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 1.8, "max_width_pct": 70,
+          "color": "#F8F8F8", "stroke_pct": 0,
+          "allow_small": true,
+          "gap_before_pct": 0.7
+        }
+      ]
+    },
+    "F4": {
+      "name": "仅上标题式",
+      "reference": "assets/pic/ref-F1-居中主体式-上区.png",
+      "reference_video": "由 F1 上区实测派生；下区不放任何文字",
+      "summary": "只有上区两行标题，下区完全留白（纯底色或主体模糊延伸），用于不需要品牌区与署名的场景。",
+      "top_ratio": 0.5,
+      "default_subject_aspect": "1:1",
+      "band": {
+        "style": "solid",
+        "top_color": "#213466",
+        "bottom_color": "#213466"
+      },
+      "band_stack": {
+        "top": {"align_v": "center", "pad_pct": 0},
+        "bottom": {"align_v": "top", "pad_pct": 0}
+      },
+      "max_lines": {"title": 2, "subtitle": 2},
+      "blocks": [
+        {
+          "role": "title", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 3.6, "max_width_pct": 92,
+          "color": "#F8F8F8", "stroke_pct": 0,
+          "gap_before_pct": 0
+        },
+        {
+          "role": "subtitle", "band": "top", "kind": "text",
+          "align": "center", "x_pct": 50,
+          "font": "sans", "size_pct": 3.2, "max_width_pct": 92,
+          "color": "#F8D800", "stroke_pct": 0,
+          "gap_before_pct": 1.9
+        }
+      ]
+    }
+  }
+}
