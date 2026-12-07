@@ -61,21 +61,22 @@ module.exports = {
   },
 
   // ========== 文本模型路由（写文案、做决策、提炼要点时用） ==========
-  // 三档，按「复杂程度 + 排队情况」选，不要一律用最快的那个：
-  //   primary  qwen3.8-27b     复杂文案、方案设计、长上下文（首选，质量最好）
-  //   overflow mimo-v2.6-flash 27B 排队或超时时接管复杂内容（mimo 官方端点）
-  //   fast     qwen3.5-9b      急用、批量铺量、机械改写（便宜快，质量够用）
-  // 实测延迟（2026-12-07）：27B 短提示 4s / 8K 长提示 25s；
-  //   mimo-v2.6-flash 短提示 9s / 长提示 5s；qwen3.5-9b 短提示 1s。
-  // 27B 并发上限低（一路长请求就能把通道占满），批量任务要串行或降到 2-3 并发。
+  // 2026-12-07 实测后调整：flash 系最快且稳定，作为主力；
+  // 27B 写得最好但经常排队超时（实测单请求 >40s 无响应），放在第三档兜底。
+  //   primary  mimo-v2.6-flash        主力：复杂文案、批量重写（1-9s）
+  //   overflow mimo-v2.6-pro-ultraspeed 第二快档（1.5s），flash 挂了接上
+  //   pro      qwen3.8-27b            质量最好，但要排队；调用前先测连通性
+  //   fast     qwen3.5-9b             急用、铺量、机械改写（0.3s）
+  // glm-5.3-flash 暂不可用：dozimi 网关与 mimo 端点都返回 model_not_found /
+  // Unsupported model，网关模型清单里也没有 GLM，本机没有智谱凭据。
+  //   ——将来智谱通道开通后，把新模型加进 fallbackOrder 即可。
   textRouting: {
-    primary: { model: 'qwen3.8-27b', service: 'douzimi', note: '复杂内容首选' },
-    overflow: { model: 'mimo-v2.6-flash', service: 'mimo', note: '27B 排队时接管' },
+    primary: { model: 'mimo-v2.6-flash', service: 'mimo', note: '主力，快且稳' },
+    overflow: { model: 'mimo-v2.6-pro-ultraspeed', service: 'mimo', note: '第二快档' },
+    pro: { model: 'qwen3.8-27b', service: 'douzimi', note: '质量最好，需排队' },
     fast: { model: 'qwen3.5-9b', service: 'douzimi', note: '急用/批量铺量' },
-    // mimo 端点还有更快的两档，需要更快时用
-    fastPro: { model: 'mimo-v2.6-pro-ultraspeed', service: 'mimo', note: '比 flash 还快' },
-    fallbackOrder: ['primary', 'overflow', 'fast'],
-    advice: '一次调用超时（>=90s）或返回空内容就降到下一档重试，不要死等。批量任务把并发压到 2-3。'
+    fallbackOrder: ['primary', 'overflow', 'pro', 'fast'],
+    advice: '一次调用超时（>=25s）或返回空内容就降到下一档重试，不要死等。批量任务并发 10-12 即可，再高会把网关压垮（实测会开始返 502）。'
   },
 
   // ========== douzimi 统一网关 ==========
