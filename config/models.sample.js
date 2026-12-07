@@ -61,22 +61,37 @@ module.exports = {
   },
 
   // ========== 文本模型路由（写文案、做决策、提炼要点时用） ==========
-  // 2026-12-07 实测后调整：flash 系最快且稳定，作为主力；
-  // 27B 写得最好但经常排队超时（实测单请求 >40s 无响应），放在第三档兜底。
-  //   primary  mimo-v2.6-flash        主力：复杂文案、批量重写（1-9s）
-  //   overflow mimo-v2.6-pro-ultraspeed 第二快档（1.5s），flash 挂了接上
-  //   pro      qwen3.8-27b            质量最好，但要排队；调用前先测连通性
-  //   fast     qwen3.5-9b             急用、铺量、机械改写（0.3s）
-  // glm-5.3-flash 暂不可用：dozimi 网关与 mimo 端点都返回 model_not_found /
-  // Unsupported model，网关模型清单里也没有 GLM，本机没有智谱凭据。
-  //   ——将来智谱通道开通后，把新模型加进 fallbackOrder 即可。
+  // 2026-12-07 实测：flash 系最快且稳；GLM 的 thinking 必须关掉，
+  // 否则 token 预算被 reasoning_content 吃掉，content 会空或被截断。
+  //   primary  mimo-v2.6-flash        主力（1-5s，无需特殊参数）
+  //   overflow glm-5.3-flash          GLM，须带 thinking:{"type":"disabled"}（1.3s）
+  //   quality  glm-5.4                GLM，同上；质量接近 27B 且不排队（1.4s）
+  //   fast     qwen3.5-9b             急用/批量铺量（0.5s）
+  //   pro      mimo-v2.6-pro-ultraspeed 备用质量档（1.1s）
+  //   best     qwen3.8-27b            质量最好但要排队（实测常 >40s 无响应），
+  //                                只在需要最好质量时单独指定，不进批量链路
+  //
+  // **按复杂度选模型**（tools/text_call.js 的 --complexity，auto 会按提示词粗判）：
+  //   simple  翻译/分类/提取/格式化/短改写  → 快模型优先
+  //   medium  短文案/标签/命名/常规问答     → flash 优先
+  //   complex 方案/长文案/多约束/深度创作   → 质量档（glm-5.4 → 27B）优先
+  // 每一档内部再按 fallbackOrder 降级。
   textRouting: {
     primary: { model: 'mimo-v2.6-flash', service: 'mimo', note: '主力，快且稳' },
-    overflow: { model: 'mimo-v2.6-pro-ultraspeed', service: 'mimo', note: '第二快档' },
-    pro: { model: 'qwen3.8-27b', service: 'douzimi', note: '质量最好，需排队' },
+    overflow: { model: 'glm-5.3-flash', service: 'douzimi', note: 'GLM，须关 thinking' },
+    quality: { model: 'glm-5.4', service: 'douzimi', note: 'GLM，须关 thinking，质量接近 27B' },
     fast: { model: 'qwen3.5-9b', service: 'douzimi', note: '急用/批量铺量' },
-    fallbackOrder: ['primary', 'overflow', 'pro', 'fast'],
-    advice: '一次调用超时（>=25s）或返回空内容就降到下一档重试，不要死等。批量任务并发 10-12 即可，再高会把网关压垮（实测会开始返 502）。'
+    pro: { model: 'mimo-v2.6-pro-ultraspeed', service: 'mimo', note: '备用质量档' },
+    best: { model: 'qwen3.8-27b', service: 'douzimi', note: '质量最好但会排队，需单独指定' },
+    fallbackOrder: ['primary', 'overflow', 'quality', 'fast', 'pro'],
+    complexityTiers: {
+      simple: ['fast', 'primary', 'overflow', 'quality', 'pro'],
+      medium: ['primary', 'overflow', 'quality', 'fast', 'pro'],
+      complex: ['quality', 'best', 'primary', 'overflow', 'fast', 'pro'],
+    },
+    thinkingOff: { models: ['glm-5.4', 'glm-5.3-flash', 'glm-5.3'],
+                   body: { 'thinking': { 'type': 'disabled' } } },
+    advice: '按活儿的复杂度选起始档，别一律用最好的；一次调用超过 25s 或返回空内容就降一档，不要死等。批量任务并发 10-12。GLM 一定要关 thinking，否则 content 是空的。'
   },
 
   // ========== douzimi 统一网关 ==========

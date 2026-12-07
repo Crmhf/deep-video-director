@@ -160,7 +160,12 @@ Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定�
 **Stock-Footage-Video 不走关键帧驱动流程**：背景来自素材库（免费素材站下载、用户提供或 AI 生成片段），配音走 mimo TTS，文字层与合成由本 Mode 的 `scripts/render_stock_video.py` 用 Pillow + ffmpeg 在本地完成。只有在素材不够、需要 AI 生成背景片段时，才借用前两步（关键帧 → 图生视频），同样受本地视频服务 9:16 与 16:9 两个尺寸桶的限制。素材站的 API Key 与 Cookie 同样只存 `ak/key.md`、`ak/pexels-cookie.txt`，不写进任何会被提交的文件。
 
 1. 关键帧、分段视频、旁白、文本与语音转文字的模型名与服务端点以 [config/models.js](config/models.js) 为权威来源；真实 API Key 只存在于本地私有的 `ak/key.md`（不随仓库分发），`config/models.js` 从那里读取，不要把密钥写进任何会被提交的文件。
-   **文本模型分四档**（`config/models.js` 的 `textRouting`）：主力 `mimo-v2.6-flash`（快且稳）；第二档 `mimo-v2.6-pro-ultraspeed`；`qwen3.8-27b` 质量最好但要排队（实测常 >40s 无响应），放第三档；急用或批量铺量用 `qwen3.5-9b`。一次调用超过 25 秒没回或返回空内容就降一档，不要死等。统一走 `tools/text_call.js`，不要自己拼请求。
+   **文本模型按复杂度选档**（`config/models.js` 的 `textRouting`，统一走 [tools/text_call.js](tools/text_call.js)）：
+   - `simple`（翻译、分类、提取、格式化、短改写）→ `qwen3.5-9b`（0.5s）
+   - `medium`（短文案、标签、命名、常规问答）→ `mimo-v2.6-flash`（1-5s）
+   - `complex`（方案、长文案、多约束、深度创作）→ `glm-5.4` → `qwen3.8-27b`
+   每一档内部再按 `fallbackOrder` 降级；一次调用超过 25 秒没回或返回空内容就降一档，不要死等。**不要一律用最好的模型**，简单活用快模型，省时间也省并发额度。
+   **GLM 是 thinking 模型，调用必须带 `thinking: {"type": "disabled"}`**，否则 token 预算被 reasoning 吃掉、返回的 content 是空的（`tools/text_call.js` 已自动处理）。需要 27B 的最好质量时用 `--tier best` 单独指定——它要排队，不进批量链路。
 2. 关键帧与分段视频的请求／响应、任务生命周期、错误处理与下载规范，完整读取 [执行 API 参考](tools/douzimi-api.md)。
 3. 服务缺少必要能力、密钥失效或返回异常时停止，不猜测命令，不静默切换其他平台。
 4. 具体请求参数以目标服务的实时 schema 为准，以当前工具文档和官方文档为辅助。
@@ -230,7 +235,7 @@ Mode 和执行工具相互独立：Mode 决定制作什么，执行路径决定�
 | 给素材成片的台词配音，或调整语速、停顿 | [Stock-Footage-Video 流程](modes/stock-footage-video/workflow.md) 与 `modes/stock-footage-video/scripts/tts_voiceover.py`；音色另读[旁白生成指南](references/voiceover-guide.md) |
 | 渲染素材成片、出预览图或排查文字位置 | [文字样式规范](modes/stock-footage-video/text-style-guide.md) 和 `modes/stock-footage-video/scripts/render_stock_video.py` |
 | 选择素材成片的 BGM、字体或参考截图 | [资产清单](modes/stock-footage-video/assets/ASSETS.md) |
-| 写文案、提炼要点、做决策（文本模型） | [tools/text_call.js](tools/text_call.js)（四档路由：mimo-v2.6-flash 主力 → pro-ultraspeed → 27B → 9B 急用） |
+| 写文案、提炼要点、做决策（文本模型） | [tools/text_call.js](tools/text_call.js)（按复杂度选档：simple→9B、medium→mimo-flash、complex→glm-5.4/27B；每档内部自动降级） |
 | 配置或校验生成服务 | [config/models.js](config/models.js) 和目标服务实时 schema |
 
 ## 共享质量门槛与失败条件
