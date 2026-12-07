@@ -60,6 +60,24 @@ module.exports = {
     supportedSizes: { '9:16': '704x1280', '16:9': '1280x704' }
   },
 
+  // ========== 文本模型路由（写文案、做决策、提炼要点时用） ==========
+  // 三档，按「复杂程度 + 排队情况」选，不要一律用最快的那个：
+  //   primary  qwen3.8-27b     复杂文案、方案设计、长上下文（首选，质量最好）
+  //   overflow mimo-v2.6-flash 27B 排队或超时时接管复杂内容（mimo 官方端点）
+  //   fast     qwen3.5-9b      急用、批量铺量、机械改写（便宜快，质量够用）
+  // 实测延迟（2026-12-07）：27B 短提示 4s / 8K 长提示 25s；
+  //   mimo-v2.6-flash 短提示 9s / 长提示 5s；qwen3.5-9b 短提示 1s。
+  // 27B 并发上限低（一路长请求就能把通道占满），批量任务要串行或降到 2-3 并发。
+  textRouting: {
+    primary: { model: 'qwen3.8-27b', service: 'douzimi', note: '复杂内容首选' },
+    overflow: { model: 'mimo-v2.6-flash', service: 'mimo', note: '27B 排队时接管' },
+    fast: { model: 'qwen3.5-9b', service: 'douzimi', note: '急用/批量铺量' },
+    // mimo 端点还有更快的两档，需要更快时用
+    fastPro: { model: 'mimo-v2.6-pro-ultraspeed', service: 'mimo', note: '比 flash 还快' },
+    fallbackOrder: ['primary', 'overflow', 'fast'],
+    advice: '一次调用超时（>=90s）或返回空内容就降到下一档重试，不要死等。批量任务把并发压到 2-3。'
+  },
+
   // ========== douzimi 统一网关 ==========
   // 只承载文本创作与视觉理解；分段视频已迁到本地 videoLocal。
   // （语音转文字已迁移到 mimo）
