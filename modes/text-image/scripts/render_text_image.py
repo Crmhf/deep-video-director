@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -445,6 +446,10 @@ def main() -> int:
         work_dir = P.temp_dir(work)
         os.makedirs(work_dir, exist_ok=True)
 
+        # 文字层文件名带上成片名，批量并行渲染时多个进程不会互相覆盖同一张 PNG
+        out_name = os.path.splitext(os.path.basename(spec.get("output") or work))[0]
+        out_name = re.sub(r"[^\w一-鿿-]+", "_", out_name) or "layer"
+
         stroke_rgb = hex_to_rgb(cfg["colors"]["stroke_dark"])
         layers: List[dict] = []
         report: List[dict] = []
@@ -458,7 +463,7 @@ def main() -> int:
             layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
             info_block = render_block(layer, block, text, cw, ch, stroke_rgb,
                                       spec.get("brand_image"))
-            png = os.path.join(work_dir, f"layer-{role}.png")
+            png = os.path.join(work_dir, f"layer-{out_name}-{role}.png")
             layer.save(png)
             layers.append({"role": role, "png": png, "appear": block.get("appear")})
             report.append(info_block)

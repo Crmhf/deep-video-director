@@ -65,6 +65,38 @@ director 根据作品的叙事核心提供五种创作模式。每种模式有�
 
 <!-- 待补充 workflow 图示 -->
 
+### Stock-Footage-Video｜素材成片
+
+把一段文案做成「现成视频素材 + 文字 + 音乐/配音」的短视频。背景来自素材库（Coverr / Pexels / Pixabay 的免费素材、用户自己的文件，或 AI 生成的片段），四种模板都按参考视频逐帧实测：纯视频加固定文字、文字一组组弹出、多场景切换读台词、长镜头叠化读台词。文案整理与素材获取的流程学习自开源项目 [MoneyPrinterTurbo](https://github.com/slmnb-lab/MoneyPrinterTurbo)，由取材、规划、配音、渲染四个脚本在本地合成。
+
+> 状态：文档 + 脚本的最小可行版本，已用真实素材跑通四个模板的样片（文字位置与参考逐行比对、配音与字幕逐句核对），**样片尚待用户确认**。除 Coverr 外的素材站需要先申请免费的 API Key；Pexels 网页端有 Cloudflare 校验，需改用 API Key 或与浏览器同出口的代理。
+
+<!-- 待补充 workflow 图示 -->
+
+### Talking-Head｜真人口播成片
+
+把一段**已经录好的真人口播素材**做成可直接发布的短视频：转写 → 静音跳切 → 画面增强 → 逐词字幕 → 可选叠加图 → 配乐 → 编码。转写走 whisper 词级时间轴 + 云端 ASR 文字的对齐路径；中文字幕按标点/意群切条、竖屏每条 8–12 字、落在画面下方 20%。适合课程讲解、访谈节选、产品口播这类「人已经出镜、画面只差包装」的内容。
+
+> 状态：文档 + 脚本的最小可行版本，**尚未完成真实作品验证**。跳切、裁切、烧字幕、BGM ducking 与编码链路已用合成素材跑通端到端，字幕时间轴会按切点自动重映射。本机没有 GFPGAN / MediaPipe，**不做人脸眼部增强、不做人脸跟踪裁切**。
+
+<!-- 待补充 workflow 图示 -->
+
+### Podcast-Repurpose｜播客再利用
+
+把一支**播客音频（或视频播客）**拆成一组可发布的短视频：波形卡剪辑、金句卡剪辑、纯字幕剪辑，外加一条可选的整集伴随版。核心原则是「播客原声就是产品」——不做不必要的重编码，不用生成图掩盖编辑判断，每条切片都要能脱离上下文独立成立并指回原单集。适合播客运营、访谈栏目、知识类音频的分发。
+
+> 状态：文档 + 脚本的最小可行版本，**尚未完成真实作品验证**。三种版式已用合成素材跑通端到端。本机没有说话人分离模型，多说话人素材需人工标注归属。
+
+<!-- 待补充 workflow 图示 -->
+
+### Character-Animation｜角色动画
+
+做一支**本地确定性渲染**的二维角色动画：绑定数据（部件 / 枢轴 / 层级 / 角度约束）+ 姿态库 + 动作时间轴，逐帧算出每个部件的变换再合成 MP4。角色是数据不是代码——换一个角色只换数据包，渲染器一行不改。表演四拍是 anticipation → action → hold → settle，停顿本身就是表演。适合卡通短片、吉祥物演示、角色化的知识讲解。
+
+> 状态：文档 + 脚本的最小可行版本，**尚未完成真实作品验证**。绑定数据格式与质检口径移植自 OpenMontage 已验证的源仓库，渲染器改写为本机 pycairo 逐帧渲染（源项目用浏览器 + GSAP，本机无浏览器环境），**渲染观感与源项目不同**。
+
+<!-- 待补充 workflow 图示 -->
+
 ## 快速开始
 
 ### 1. 安装 Skill
@@ -338,6 +370,12 @@ director 提供 17 种内置音色，覆盖男声、女声、童声和英文音�
 - [Cinematic Drama](./modes/cinematic-drama/) - 剧情影像模式
 - [Classical Poem](./modes/classical-poem/) - 古诗词丝帛视频模式
 - [Text-Image](./modes/text-image/) - 图文视频模式（尚未完成真实作品验证）
+- [Framed-Video](./modes/framed-video/) - 装框视频模式（尚未完成真实作品验证）
+- [Stock-Footage-Video](./modes/stock-footage-video/) - 素材成片模式（四个模板已出样片，待用户确认）
+- [Talking-Head](./modes/talking-head/) - 真人口播成片模式（尚未完成真实作品验证）
+- [Podcast-Repurpose](./modes/podcast-repurpose/) - 播客再利用模式（尚未完成真实作品验证）
+- [Character-Animation](./modes/character-animation/) - 角色动画模式（尚未完成真实作品验证）
+- [全部 Mode 索引](./modes/README.md) - 按视频类型快速选型
 
 ## 项目结构
 
@@ -358,7 +396,10 @@ deep-video-director/
 │   ├── cinematic-drama/    # 剧情影像模式
 │   ├── classical-poem/     # 古诗词丝帛视频模式
 │   ├── storytime-animation/# 故事动画模式
-│   └── text-image/          # 图文视频模式（布局库 + 决策/渲染/资产脚本）
+│   ├── text-image/          # 图文视频模式（布局库 + 决策/渲染/资产脚本）
+│   └── stock-footage-video/ # 素材成片模式（取材/规划/配音/渲染脚本 + 四个实测模板）
+├── mp4/down/               # 素材库（按场景分目录，不提交）
+├── font/                   # 共享字体（各 Mode 通用）
 ├── references/
 │   ├── video-creation-workflow.md  # 完整流程指南
 │   ├── keyframe-generation-guide.md
@@ -383,6 +424,7 @@ deep-video-director/
 - **本地视频服务**（分段视频）：**不需要 Key**。跑在本机 docker 容器 `vllmomni11446`（`http://127.0.0.1:11446/v1`），用前确认容器在跑：`cd /home/cfcloud/webapp/docker/vllmomni11446 && docker compose up -d`
 - **MiniMax 图片**：访问 https://www.minimaxi.com/ 注册并获取（端点 `https://api.minimax.cn/v1`）
 - **MIMO**：访问 https://mimo.mi.com/ 注册并获取；`tp-` 开头的 Token Plan 密钥必须配对应区域端点（国内为 `token-plan-cn`）
+- **素材站**（仅 Stock-Footage-Video 从素材站取材时需要）：Coverr 不需要 Key；Pexels / Pixabay / Unsplash 的免费 API Key 同样写在 `ak/key.md`（`- pexels.apiKey: <Key>` 等，见[素材获取指南](./modes/stock-footage-video/material-guide.md)）
 
 ### Q2: models.js 和 models.sample.js 有什么区别？API Key 放哪？
 
@@ -397,9 +439,9 @@ deep-video-director/
   - macOS: `brew install ffmpeg`
   - Ubuntu: `sudo apt install ffmpeg`
   - Windows: `winget install Gyan.FFmpeg`
-- **Python 3 + Pillow**：仅 Text-Image 模式需要（决策脚本与渲染脚本）
-  - `pip install Pillow`
-- **中文字体**：Text-Image 默认使用系统自带的 Songti SC Bold（衬线）与 Heiti SC Medium（黑体）；也可以把字体放进 `modes/text-image/assets/font/` 后运行 `scan_assets.py` 登记。
+- **Python 3 + Pillow**：Text-Image 与 Stock-Footage-Video 模式需要（决策脚本与渲染脚本）；Stock-Footage-Video 另需 numpy（配音整理与文字层合成）
+  - `pip install Pillow numpy`
+- **中文字体**：Text-Image 默认使用系统自带的 Songti SC Bold（衬线）与 Heiti SC Medium（黑体）；也可以把字体放进 `modes/text-image/assets/font/` 后运行 `scan_assets.py` 登记。Stock-Footage-Video 的粗黑体用技能自带的 `font/DouyinSansBold-sans.ttf`，宋体与常规字重取系统 Noto Sans / Serif CJK（Ubuntu：`apt install fonts-noto-cjk`），或把字体放进技能根目录的 `font/`。
 
 ### Q4: 视频比例怎么选择？
 

@@ -1,0 +1,469 @@
+{
+  "_note": "stock-footage-video 的画布、字体与四种模板（T1–T4）的实测参数。尺寸与位置一律用画布百分比：字号默认相对画布高 H（size_basis=min_side 时相对短边），纵向位置相对 H，横向位置相对 W。文字位置按「墨迹包围盒」对齐，所以这里的百分比与参考视频实测值一致，不受字体度量影响。timing 里：chars_per_second 是参考片的语速（字/秒，也用于配音生成前估时长），max_pause 是配音句内停顿的上限（秒，超过的会在生成后压短），max_tempo 是配音比参考片慢时最多提速的倍率（变速不变调）。参考视频实测评见 text-style-guide.md。",
+  "canvas": {
+    "default_ratio": "9:16",
+    "ratios": {
+      "9:16": [
+        1080,
+        1920
+      ],
+      "16:9": [
+        1920,
+        1080
+      ],
+      "1:1": [
+        1080,
+        1080
+      ],
+      "3:4": [
+        1080,
+        1440
+      ],
+      "4:3": [
+        1440,
+        1080
+      ]
+    },
+    "fps": 30
+  },
+  "fonts": {
+    "shared_dir": "font",
+    "roles": {
+      "sans_bold": {
+        "user_alias": [
+          "sans",
+          "hei",
+          "黑",
+          "douyin"
+        ],
+        "candidates": [
+          "<skill>/font/DouyinSansBold-sans.ttf",
+          "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc#2",
+          "/System/Library/Fonts/Hiragino Sans GB.ttc#1",
+          "C:/Windows/Fonts/msyhbd.ttc"
+        ]
+      },
+      "sans_regular": {
+        "user_alias": [
+          "regular",
+          "pingfang",
+          "苹方"
+        ],
+        "candidates": [
+          "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc#2",
+          "/System/Library/Fonts/Hiragino Sans GB.ttc#0",
+          "C:/Windows/Fonts/msyh.ttc",
+          "<skill>/font/DouyinSansBold-sans.ttf"
+        ]
+      },
+      "song_bold": {
+        "user_alias": [
+          "song",
+          "serif",
+          "宋"
+        ],
+        "candidates": [
+          "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc#2",
+          "/System/Library/Fonts/Supplemental/Songti.ttc",
+          "C:/Windows/Fonts/STZHONGS.TTF"
+        ]
+      }
+    }
+  },
+  "colors": {
+    "white": "#FFFFFF",
+    "yellow_gold": "#FAD71B",
+    "yellow_lemon": "#EDF733",
+    "red": "#D8232A",
+    "stroke_dark": "#14100C",
+    "caption_box": "#A8A19D"
+  },
+  "bgm_pools": {
+    "经典纯音乐15秒": {
+      "aliases": [
+        "经典纯音乐",
+        "15秒",
+        "纯音乐"
+      ],
+      "default_for": [
+        "T1"
+      ]
+    },
+    "中国风纯音乐---386首": {
+      "aliases": [
+        "中国风",
+        "中国风纯音乐",
+        "古风"
+      ],
+      "default_for": [
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    "400首15秒音乐": {
+      "aliases": [
+        "400首",
+        "15秒音乐"
+      ],
+      "default_for": []
+    },
+    "经典歌15秒": {
+      "aliases": [
+        "经典歌"
+      ],
+      "default_for": []
+    }
+  },
+  "limits": {
+    "min_font_pct": 1.8,
+    "max_fonts_per_work": 2
+  },
+  "templates": {
+    "T1": {
+      "id": "T1",
+      "name": "纯视频 + 固定文字",
+      "doc": "T1-static-text.md",
+      "reference": {
+        "frame": "assets/pic/ref-T1-固定文字-全帧.jpg",
+        "canvas": [
+          576,
+          1024
+        ],
+        "cuts": 0,
+        "duration": 14.0,
+        "title_size_pct": 2.75,
+        "title_first_line_y_pct": 11.77,
+        "title_pitch_pct": 3.42,
+        "body_first_line_y_pct": 18.65,
+        "body_pitch_pct": 3.02,
+        "body_longest_line_width_pct": 58.68,
+        "source_first_line_y_pct": 71.88,
+        "source_pitch_pct": 3.27,
+        "source_slot_text": "参考片这一格写的是地点「浙江温州 · 瓯海区 / wenzhou」；本 Mode 用它放文章出处，位置、字号与行距沿用实测值"
+      },
+      "ratio_default": "9:16",
+      "background": {
+        "mode": "single",
+        "transition": "cut",
+        "note": "一个镜头到底，不切镜、不转场；只做缓慢的原生运镜。"
+      },
+      "audio": {
+        "narration": false,
+        "bgm_pool": "经典纯音乐15秒",
+        "bgm_volume": 0.6,
+        "bgm_fit": "video",
+        "duration": 14.0,
+        "bgm_min_duration": 12.0
+      },
+      "blocks": [
+        {
+          "role": "title",
+          "label": "主标题",
+          "required": true,
+          "font": "sans_bold",
+          "size_pct": 2.75,
+          "color": "yellow_gold",
+          "align": "center",
+          "anchor": "first_line",
+          "y_pct": 11.77,
+          "line_pitch": 1.24,
+          "max_width_pct": 84,
+          "max_lines": 3,
+          "stroke_pct": 0.12,
+          "shadow": {
+            "color": "#000000",
+            "opacity": 0.55,
+            "blur_pct": 0.2,
+            "dy_pct": 0.1
+          }
+        },
+        {
+          "role": "body",
+          "label": "正文",
+          "required": true,
+          "font": "sans_regular",
+          "size_pct": 2.07,
+          "color": "white",
+          "align": "center",
+          "anchor": "first_line",
+          "y_pct": 18.65,
+          "line_pitch": 1.46,
+          "max_width_pct": 84,
+          "max_lines": 7,
+          "stroke_pct": 0.12,
+          "shadow": {
+            "color": "#000000",
+            "opacity": 0.55,
+            "blur_pct": 0.2,
+            "dy_pct": 0.1
+          }
+        },
+        {
+          "role": "source",
+          "label": "文章出处",
+          "required": false,
+          "font": "sans_bold",
+          "size_pct": 2.75,
+          "color": "white",
+          "align": "center",
+          "anchor": "first_line",
+          "y_pct": 71.88,
+          "line_pitch": 1.19,
+          "max_width_pct": 84,
+          "max_lines": 2,
+          "stroke_pct": 0.12,
+          "shadow": {
+            "color": "#000000",
+            "opacity": 0.55,
+            "blur_pct": 0.2,
+            "dy_pct": 0.1
+          },
+          "prefix": "@",
+          "note": "文章出处，@ 开头；只写了名字时规划脚本会补上 @"
+        }
+      ]
+    },
+    "T2": {
+      "id": "T2",
+      "name": "纯视频 + 文字不断出来",
+      "doc": "T2-sequential-text.md",
+      "reference": {
+        "frame": "assets/pic/ref-T2-文字连出-全帧.jpg",
+        "canvas": [
+          576,
+          576
+        ],
+        "duration": 59.7,
+        "groups": 33,
+        "group_seconds_mean": 1.75,
+        "line_center_y_pct": 49.9,
+        "two_line_centers_y_pct": [
+          44.62,
+          55.12
+        ],
+        "ink_height_pct": 7.6
+      },
+      "ratio_default": "1:1",
+      "background": {
+        "mode": "sequential",
+        "transition": "cut",
+        "clip_seconds": 0,
+        "note": "clip_seconds=0 表示整条素材按原样使用（参考视频首镜 13 秒、之后 0.5–4 秒不等）。"
+      },
+      "audio": {
+        "narration": false,
+        "bgm_pool": "中国风纯音乐---386首",
+        "bgm_volume": 0.8,
+        "bgm_fit": "video"
+      },
+      "line": {
+        "font": "song_bold",
+        "size_pct": 8.16,
+        "size_basis": "min_side",
+        "color": "white",
+        "keyword_color": "yellow_lemon",
+        "align": "center",
+        "anchor": "center",
+        "y_pct": 49.9,
+        "line_pitch": 1.3,
+        "max_width_pct": 84,
+        "max_lines": 2,
+        "max_chars_per_line": 10,
+        "stroke_pct": 0.35,
+        "stroke_basis": "min_side",
+        "shadow": {
+          "color": "#000000",
+          "opacity": 0.5,
+          "blur_pct": 0.25,
+          "dy_pct": 0.25
+        }
+      },
+      "pace": {
+        "base_seconds": 0.6,
+        "seconds_per_char": 0.2,
+        "min_seconds": 1.2,
+        "max_seconds": 3.2,
+        "lead_in": 0.3,
+        "tail": 2.0,
+        "entrance": "glitch",
+        "glitch_seconds": 0.1,
+        "fade_out": 0.1,
+        "opening_flash": true
+      },
+      "footer": {
+        "font": "song_bold",
+        "anchor": "center",
+        "align": "center",
+        "lines": [
+          {
+            "text_index": 0,
+            "size_pct": 4.15,
+            "color": "yellow_lemon",
+            "y_pct": 79.6,
+            "stroke_pct": 0.3
+          },
+          {
+            "text_index": 1,
+            "size_pct": 2.8,
+            "color": "white",
+            "y_pct": 83.9,
+            "stroke_pct": 0.3,
+            "shadow": {
+              "color": "red",
+              "opacity": 1.0,
+              "blur_pct": 0,
+              "dy_pct": 0.3
+            }
+          }
+        ]
+      }
+    },
+    "T3": {
+      "id": "T3",
+      "name": "多背景切换 + 读台词",
+      "doc": "T3-multi-scene-narration.md",
+      "reference": {
+        "frame": "assets/pic/ref-T3-多场景配音-全帧.jpg",
+        "canvas": [
+          720,
+          1280
+        ],
+        "duration": 38.2,
+        "lines": 17,
+        "cuts": 23,
+        "shot_seconds_mean": 1.65,
+        "cover_frames": 3
+      },
+      "ratio_default": "9:16",
+      "background": {
+        "mode": "sequential",
+        "transition": "cut",
+        "max_shot": 5.0,
+        "min_shot": 1.2,
+        "note": "一句台词一个镜头；台词长于 max_shot 时再按时间均分成多个镜头。"
+      },
+      "audio": {
+        "narration": true,
+        "voice_ref": "voices/地缘-深沉.wav",
+        "voice_style": "用低沉厚重的男声，像短视频旁白一样语速快、干脆利落，沉稳有力，吐字清晰，句尾不拖腔。",
+        "narration_volume": 1.0,
+        "bgm_pool": "中国风纯音乐---386首",
+        "bgm_volume": 0.18,
+        "bgm_fit": "video",
+        "bgm_optional": true
+      },
+      "line": {
+        "font": "sans_bold",
+        "size_pct": 3.125,
+        "color": "white",
+        "align": "center",
+        "anchor": "center",
+        "y_pct": 77.93,
+        "line_pitch": 1.25,
+        "max_width_pct": 86,
+        "max_lines": 2,
+        "stroke_pct": 0.2,
+        "shadow": {
+          "color": "#000000",
+          "opacity": 0.6,
+          "blur_pct": 0.3,
+          "dy_pct": 0.25
+        }
+      },
+      "timing": {
+        "lead_in": 0.2,
+        "gap": 0.25,
+        "subtitle_tail": 0.15,
+        "tail": 1.2,
+        "chars_per_second": 3.9,
+        "merge_chars": 14,
+        "max_pause": 0.35,
+        "max_tempo": 1.5
+      },
+      "logo": {
+        "anchor": "top-right",
+        "height_pct": 12.0,
+        "top_pct": 4.3,
+        "right_pct": 8.1
+      },
+      "cover": {
+        "seconds": 0.1,
+        "fade_out": 0.0,
+        "note": "封面图只占开头 3 帧（视频平台会取第一帧当缩略图），随后直接进第一个镜头；Logo 全片常驻。"
+      }
+    },
+    "T4": {
+      "id": "T4",
+      "name": "长背景切换 + 读台词",
+      "doc": "T4-long-take-narration.md",
+      "reference": {
+        "frame": "assets/pic/ref-T4-长镜头配音-全帧.jpg",
+        "canvas": [
+          576,
+          1024
+        ],
+        "duration": 16.3,
+        "lines": 10,
+        "takes": 3,
+        "take_seconds": [
+          7.6,
+          2.9,
+          5.8
+        ]
+      },
+      "ratio_default": "9:16",
+      "background": {
+        "mode": "sequential",
+        "transition": "dissolve",
+        "transition_seconds": 0.5,
+        "min_take": 6.0,
+        "note": "长镜头：一条素材至少用 min_take 秒，切点只落在台词句首；素材更短则用完再切。"
+      },
+      "audio": {
+        "narration": true,
+        "voice_ref": "voices/地缘-深沉.wav",
+        "voice_style": "用低沉厚重的男声，像在耳边讲述自己的感悟，语气平静克制，语速快而流畅、不拖沓，句与句之间留一点停顿。",
+        "narration_volume": 1.0,
+        "bgm_pool": "中国风纯音乐---386首",
+        "bgm_volume": 0.16,
+        "bgm_fit": "video",
+        "bgm_optional": true
+      },
+      "line": {
+        "font": "sans_regular",
+        "size_pct": 3.17,
+        "color": "#F2F2F2",
+        "align": "center",
+        "anchor": "center",
+        "y_pct": 67.92,
+        "line_pitch": 1.3,
+        "max_width_pct": 86,
+        "max_lines": 2,
+        "stroke_pct": 0,
+        "box": {
+          "color": "caption_box",
+          "alpha": 0.66,
+          "radius_em": 0.3,
+          "pad_x_em": 0.21,
+          "pad_y_em": 0.21
+        }
+      },
+      "timing": {
+        "lead_in": 0.4,
+        "gap": 0.35,
+        "subtitle_tail": 0.1,
+        "tail": 1.0,
+        "chars_per_second": 3.6,
+        "merge_chars": 13,
+        "max_pause": 0.55,
+        "max_tempo": 1.5
+      },
+      "appear": {
+        "type": "fade",
+        "fade_in": 0.4,
+        "fade_out": 0.0
+      }
+    }
+  }
+}

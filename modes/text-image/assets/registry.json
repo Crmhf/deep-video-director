@@ -6319,9 +6319,27 @@
       "sha256": "b82e2318e970f1ff0cce1af76ba83287f5e658497146231a8a25095ce02ae53a",
       "group": "经典纯音乐15秒",
       "duration": 9.38
+    },
+    {
+      "name": "影视原声-晚霞空镜 15.mp3",
+      "path": "bgm/经典纯音乐15秒/影视原声-晚霞空镜 15.mp3",
+      "bytes": 348622,
+      "sha256": "ef2be3ac538525dae19dd8ad5a71b7db6d96b8bbb0d8340590a9fadfa1350614",
+      "group": "经典纯音乐15秒",
+      "duration": 14.5
     }
   ],
-  "font": [],
+  "font": [
+    {
+      "name": "DouyinSansBold-sans.ttf",
+      "path": "font/DouyinSansBold-sans.ttf",
+      "bytes": 1919404,
+      "sha256": "fbecfacdfac33982774e301073a8d357a09c698cd3134bb6ddec0f5bfc268fa1",
+      "group": "共享（技能根 font/）",
+      "family": "DouyinSans / Bold",
+      "role": "sans"
+    }
+  ],
   "pic": [
     {
       "name": "ref-L1-三段留白式.png",

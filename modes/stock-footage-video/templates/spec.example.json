@@ -1,0 +1,103 @@
+{
+  "_note": "stock-footage-video 的规格示例（T4，节选）。由 plan_stock_video.py 生成，渲染器只认这个文件；字段一般不用手改，改文案或参数后重新规划即可。相对路径按「作品 temp 目录 → 作品目录 → 技能根目录 → 当前目录」查找。",
+  "mode": "stock-footage-video",
+  "template": "T4",
+  "work": "人是怎么变强的",
+  "canvas": {
+    "ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "duration": 30.127,
+  "background": {
+    "mode": "sequential",
+    "transition": "dissolve",
+    "transition_seconds": 0.5,
+    "shots": [
+      {
+        "start": 0.0,
+        "end": 8.871,
+        "path": "mp4/down/云海山林/coverr-xxxx-mountain_river.mp4",
+        "offset": 0.0,
+        "loop": false,
+        "still": false
+      },
+      {
+        "start": 8.871,
+        "end": 15.967,
+        "path": "mp4/down/云海山林/coverr-xxxx-mountain_river.mp4",
+        "offset": 0.0,
+        "loop": false,
+        "still": false
+      }
+    ]
+  },
+  "text": {},
+  "lines": [
+    {
+      "id": 1,
+      "text": "人是怎么变强的。",
+      "display": "人是怎么变强的",
+      "start": 0.4,
+      "end": 2.807,
+      "duration": 2.407,
+      "audio": "<作品>/temp/audio/台词01.wav",
+      "estimated": false
+    },
+    {
+      "id": 2,
+      "text": "失去是常态。",
+      "display": "失去是常态",
+      "start": 3.157,
+      "end": 5.117,
+      "duration": 1.96,
+      "audio": "<作品>/temp/audio/台词02.wav",
+      "estimated": false
+    },
+    {
+      "id": 3,
+      "text": "失去所有替你挡事的人，",
+      "display": "失去所有替你挡事的人",
+      "start": 5.467,
+      "end": 8.696,
+      "duration": 3.229,
+      "audio": "<作品>/temp/audio/台词03.wav",
+      "estimated": false
+    }
+  ],
+  "logo": null,
+  "cover": null,
+  "footer": null,
+  "voice": {
+    "builtin": null,
+    "ref": "voices/地缘-深沉.wav",
+    "style": "用低沉厚重的男声，像在耳边讲述自己的感悟，语气平静克制，语速快而流畅、不拖沓，句与句之间留一点停顿。",
+    "volume": 1.0
+  },
+  "bgm": {
+    "path": "bgm/中国风纯音乐---386首/中国风 (67).mp3",
+    "volume": 0.16,
+    "fade_in": 0.6,
+    "fade_out": 1.5
+  },
+  "notes": [
+    "素材只有 3 条，不够用，已从头循环"
+  ],
+  "output": "",
+  "_fields": {
+    "template": "T1–T4",
+    "canvas": "比例、像素尺寸、帧率；比例在规划时由 --ratio 决定",
+    "duration": "成片总长（秒）",
+    "background.mode": "single（T1）或 sequential",
+    "background.transition / transition_seconds": "cut 或 dissolve，以及叠化秒数",
+    "background.shots[]": "每个镜头的起止秒、素材路径、取用起点 offset、是否循环 loop、是否静帧 still",
+    "text": "仅 T1：title / body / source（文章出处，@ 开头），已按像素宽度换好行（\\n 分行）",
+    "lines[]": "T2 的每组、T3/T4 的每句：起止秒、显示文字、T2 的分行与关键词标记、T3/T4 的配音文件",
+    "voice": "音色：builtin 或 ref（参考音频）、风格指令 style、音量 volume；T1/T2 为 null",
+    "bgm": "曲目路径、音量、淡入淡出秒数；path 为 null 表示无 BGM",
+    "logo / cover / footer": "T3 的 Logo 与封面、T2 的页脚",
+    "notes": "规划时的提醒，需要给用户确认",
+    "output": "留空则输出 <作品名>-成片-vN.mp4"
+  }
+}

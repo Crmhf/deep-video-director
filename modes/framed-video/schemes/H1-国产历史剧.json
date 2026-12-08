@@ -1,0 +1,99 @@
+{
+  "_说明": "方案 = 版式 + 文案规则 + 字幕样式 + BGM + 画面处理。比 layout 高一层：layout 只管几何和文字块的位置，方案管一整类片子的成片规格（文案怎么写、字幕多大、背景音乐多轻、台标怎么擦）。",
+  "id": "H1",
+  "name": "国产历史剧",
+  "layout": "F1",
+  "summary": "老国产剧集/历史解说二次包装：上区白主题句 + 黄字思考（2-3 排固定常驻），下区「标签/详解/出处」三段，主体区烧贴着语音走的大号白字幕，背景音乐压到听不清台词。",
+  "适用": [
+    "4:3 老剧（《东周列国》《三国演义》这类）横屏转竖屏",
+    "带人物对白的历史解说/讲史号",
+    "需要把「一句名句 + 一段体会」讲清楚的知识点视频"
+  ],
+  "canvas": {
+    "ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 25
+  },
+  "subject": {
+    "aspect": "4:3",
+    "fit": "cover",
+    "delogo": "x=1220:y=50:w=172:h=74",
+    "delogo_note": "B 站右上角台标，按源片原始坐标给；先用 delogo 抹，别裁顶部条（会丢画面）"
+  },
+  "band": {
+    "style": "blur",
+    "blur_sigma_pct": 3.0
+  },
+  "text": {
+    "title": {
+      "max_chars": 12,
+      "rule": "主题句，8-12 字，一句话说清这集的立意；不要出现「智慧」「启示」这类空词"
+    },
+    "subtitle": {
+      "lines": 3,
+      "max_chars_per_line": 19,
+      "rule": "黄字 2-3 排，针对本片的思考与体会：第一排讲道理，第二排讲怎么用，第三排可以用原片台词收口。固定常驻，不逐句出"
+    },
+    "bottom_order": [
+      "tags",
+      "detail",
+      "source"
+    ],
+    "bottom_rows": [
+      {
+        "tags": {
+          "align": "left",
+          "x_pct": 6,
+          "width_pct": 88
+        }
+      },
+      {
+        "source": {
+          "align": "left",
+          "x_pct": 6,
+          "width_pct": 88
+        }
+      }
+    ],
+    "bottom_valign": "top",
+    "detail_max_lines": 5,
+    "bottom_note": "下区只放两行，贴在主体视频正下方（居左）：第 1 行标签，第 2 行出处；不放详解段落"
+  },
+  "subtitles": {
+    "font": "抖音美好体",
+    "fontsize": 19,
+    "max_chars": 18,
+    "max_seconds": 6.5,
+    "style": "FontName=抖音美好体,FontSize=19,PrimaryColour=&H00FFFFFF,OutlineColour=&HC0000000,BorderStyle=3,Outline=1.8,Shadow=0,Alignment=2,MarginV=5,MarginL=10,MarginR=10",
+    "strip_punctuation": true,
+    "punctuation_note": "台词字幕不带标点：一律换成空格（句与句之间要留间隔，「对对对 嗯」是两个人的话，直接删逗号会粘成「对对对嗯」），行首行尾空格去掉。书名号《》保留。",
+    "note": "libass 字号是「脚本分辨率」单位（SRT 默认 PlayResY=288），实际像素 = FontSize × 主体区高/288 ≈ ×2.81。19 号 ≈ 53px。字号大了行就要短：18 个汉字 ≈ 954px < 1060px 可用宽。",
+    "cues_script": "scripts/cues_wordlevel.py"
+  },
+  "bgm": {
+    "dir": "bgm/中国风纯音乐---386首",
+    "volume": 0.035,
+    "min_seconds": 120,
+    "rule": "只取纯器乐（无人声）。音量压到 0.035：源片台词均值约 -28dB，BGM 折算约 -46dB，只垫底、绝不压台词。**源片自带配乐/环境声的支不叠 BGM**（用 detect_music 之类按「说话间隙的 RMS」判：间隙还有明显声音就是自带配乐）。"
+  },
+  "fade": {
+    "video_in": 1.0,
+    "video_out": 1.0,
+    "audio_in": 1.0,
+    "audio_out": 1.0
+  },
+  "fade_note": "首尾各淡入淡出 1 秒（画面与台词同步）。抖音等平台会循环播放，首尾用同样长度，循环接缝就是一次干净的「沉一下再起」，不会突兀。",
+  "text_fade": {
+    "start": 0.0,
+    "duration": 1.0
+  },
+  "text_fade_note": "文字层跟着画面一起淡入（同样的 1 秒）。原来文字层自己淡入 0.3–0.9 秒，比画面早，标题会在一片黑里先亮起来——开场看着很怪。台词字幕是烧在主体里的，跟画面同步淡入，没有这个问题。",
+  "pipeline": [
+    "1. 选段：定好片段的起止与名句位置（片段要能容下名句，两端各留 30s 以上）",
+    "2. 转写：云端 ASR 出文字，whisper 出时间轴",
+    "3. 字幕：python3 scripts/cues_wordlevel.py --plan <plan> --no <编号> --asr-dir <ASR稿目录> --src-dir <主体目录> --out <cues.json>",
+    "4. 出片：python3 scripts/render_scheme.py --scheme schemes/H1-国产历史剧.json --plan <plan> --no <编号> --outdir <输出目录> --cues <cues.json>",
+    "5. 质检：抽帧看标题/黄字/下区三段/字幕是否都压对，量一遍成片音量确认台词没被 BGM 压住"
+  ]
+}

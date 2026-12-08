@@ -295,6 +295,22 @@ def escape_filter_path(path: str) -> str:
 
 # ---------------------------------------------------------------- ffmpeg 命令
 
+def build_bgm_duck_expr(duck: List[dict], base: float) -> str:
+    r"""BGM 在若干区间里压低的 volume 表达式。
+
+    duck = [{"from": 12.0, "to": 24.0, "volume": 0.014}, ...]
+    表达式形如 volume='if(between(t\,12\,24)\,0.014\,0.045)':eval=frame
+    （逗号要转义，否则会被当成 filter 之间的分隔符）。
+    """
+    expr = f"{base:.6f}"
+    for d in sorted(duck, key=lambda x: float(x.get("from", 0))):
+        a = float(d.get("from", 0))
+        b = float(d.get("to", 0))
+        v = float(d.get("volume", base))
+        expr = f"if(between(t\\,{a:.3f}\\,{b:.3f})\\,{v:.6f}\\,{expr})"
+    return f"'{expr}'"
+
+
 def build_command(spec: dict, geo: dict, cw: int, ch: int, fps: int, duration: float,
                   subject_path: str, has_subject_audio: bool,
                   band_png: Optional[str], text_png: str, out_path: str) -> List[str]:
@@ -393,7 +409,14 @@ def build_command(spec: dict, geo: dict, cw: int, ch: int, fps: int, duration: f
         audio_labels.append("asub")
     if has_bgm:
         vol = float(bgm.get("volume", 0.2))
-        af = [f"aresample=44100", f"volume={vol}"]
+        af = [f"aresample=44100"]
+        # bgm.duck：可选的「某几段把 BGM 压低」区间（方案二 H2 的解说段落用）。
+        # 不给 duck 时行为与从前完全一样。
+        duck = bgm.get("duck")
+        if duck:
+            af.append(f"volume={build_bgm_duck_expr(duck, vol)}:eval=frame")
+        else:
+            af.append(f"volume={vol}")
         ain, aout = float(fade.get("audio_in", 0)), float(fade.get("audio_out", 0))
         if ain > 0:
             af.append(f"afade=t=in:st=0:d={ain}")

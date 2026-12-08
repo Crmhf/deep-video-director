@@ -90,12 +90,13 @@
 
 ## 资产统一管理
 
-背景音乐是技能级共享资产，放在技能根目录 `bgm/`（与 `voices/` 同级，各 Mode 均可取用）；字体与参考截图是 text-image 专属，放在本 Mode 的 `assets/` 下。三个目录由脚本扫描生成清单：
+背景音乐是技能级共享资产，放在技能根目录 `bgm/`（与 `voices/` 同级，各 Mode 均可取用）；**字体也是技能级共享**，放在技能根目录 `font/`（与 `bgm/` 同级）；参考截图是 text-image 专属，放在本 Mode 的 `assets/` 下。四个目录由脚本扫描生成清单：
 
 | 目录 | 放什么 |
 | --- | --- |
 | `bgm/`（技能根目录） | 背景音乐音频（mp3 / m4a / wav） |
-| `assets/font/` | 字体文件（ttf / otf / ttc） |
+| `font/`（技能根目录） | 共享字体文件（ttf / otf / ttc），各 Mode 都能取用 |
+| `assets/font/`（本 Mode 专属） | 只给 text-image 用的字体，放在这里会覆盖共享字体 |
 | `assets/pic/` | 布局参考截图（png / jpg） |
 
 新增或删除文件后运行：

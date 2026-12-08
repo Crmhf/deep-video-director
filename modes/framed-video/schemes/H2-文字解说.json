@@ -1,0 +1,109 @@
+{
+  "_说明": "方案 = 版式 + 文案规则 + 字幕样式 + BGM + 画面处理。比 layout 高一层：layout 只管几何和文字块的位置，方案管一整类片子的成片规格（文案怎么写、字幕多大、背景音乐多轻、台标怎么擦、整条流水线怎么跑）。",
+  "id": "H2",
+  "name": "文字解说",
+  "layout": "F1",
+  "summary": "在方案一的装框上再加一层「我的解说」：主体播到需要解释的地方就插一段解说，解说配黄字字幕（压在主体原字幕的位置上，把原来的字幕盖住）；解说时画面可以定住（拍照：快门声+白闪），也可以换成照片或别的视频，也可以什么都不挡、让画面照常播下去。解说完，主体继续。",
+  "适用": [
+    "看讲史/老剧时想在中途插一段自己的解读",
+    "历史解说号：原片讲剧情，作者在旁边补观点",
+    "需要「原文 + 我的注解」交替出现的科普片"
+  ],
+  "canvas": {"ratio": "9:16", "width": 1080, "height": 1920, "fps": 25},
+  "subject": {
+    "aspect": "4:3",
+    "fit": "cover",
+    "delogo": "x=2:y=4:w=104:h=24",
+    "delogo_note": "源片左上角的台标（400×296 原始坐标）。坐标按源片原始像素给，且要插在 scale= 之前。",
+    "sharpen": {"luma_msize_x": 5, "luma_msize_y": 5, "luma_amount": 0.6},
+    "sharpen_note": "源片只有 400×296，放到 1080 宽的主体区是 2.7 倍上采样，不锐化会糊成一团。锐化只加在主体画面上，上下区模糊底不受影响。"
+  },
+  "band": {"style": "blur", "blur_sigma_pct": 3.0},
+  "text": {
+    "title": {
+      "max_chars": 12,
+      "rule": "主题句，8-12 字，一句话说清这片的立意；不要出现「智慧」「启示」这类空词"
+    },
+    "subtitle": {
+      "lines": 3,
+      "max_chars_per_line": 19,
+      "rule": "黄字 2-3 排，针对本片的思考与体会：第一排讲道理，第二排讲怎么用，第三排可以用原片台词收口。固定常驻，不逐句出"
+    },
+    "bottom_order": ["tags", "detail", "source"],
+    "bottom_rows": [
+      {"tags": {"align": "left", "x_pct": 6, "width_pct": 40}},
+      {"source": {"align": "left", "x_pct": 6, "width_pct": 88}}
+    ],
+    "bottom_valign": "top",
+    "detail_max_lines": 5,
+    "bottom_note": "下区只放两行，贴在主体视频正下方（居左）：第 1 行标签，第 2 行出处；不放详解段落"
+  },
+  "narration": {
+    "voice": {
+      "service": "qwen3-tts",
+      "endpoint": "http://127.0.0.1:11455",
+      "model": "qwen3-tts-voiceclone",
+      "ref": "voices/地缘-深沉.wav",
+      "ref_seconds": 17.42,
+      "ref_text": "最主要的目的是要实现经济的政治的民族的地位平等。在民族方面说，大明帝国的建立已经使汉族成为统治民族",
+      "ref_container_dir": "/home/cfcloud/webapp/docker/vllm11455/refs",
+      "ref_container_path": "/refs/地缘-深沉-克隆参考.wav",
+      "language": "Chinese",
+      "gain_db": 6.0,
+      "gain_note": "解说相对主体的增益（dB）。源片原声常常很响（这一支源片自带语音水印，主体原声 RMS 约 -13dB），解说不加增益会听起来「退了一步」；+6dB 后解说与主体齐平又略高。",
+      "note": "本地 vllm11455 跑 qwen3-tts，voiceclone 用参考音频复刻音色。参考音频先截前 ref_seconds 秒并转成 24k 单声道，落到容器可见的 refs 目录再按容器路径传；容器路径不可用时回落到 base64。实测克隆音与原声基频一致（中位 F0 131Hz vs 133Hz）。"
+    },
+    "subtitle": {
+      "font": "抖音美好体",
+      "fontsize_pct": 6.42,
+      "color": "#F8D800",
+      "stroke_color": "#000000",
+      "stroke_pct": 0.49,
+      "margin_v_pct": 9.14,
+      "margin_l_pct": 3.7,
+      "max_chars": 18,
+      "border_style": 1,
+      "align_note": "黄字落在**主体原字幕所在的那一条**上。margin_v_pct 是文本底边距主体区底边的百分比（9.14% → 主体区高度的 84.9%–89.9%）；渲染器会先探测这一段原字幕的实际位置，探到就用探到的，探不到才退回这个默认值。",
+      "line_timing": "按字数比例定位边界，再吸附到解说音频里的静音点（±0.7 秒内最安静的地方），切行不会切在字中间。"
+    },
+    "cover": {
+      "mode": "blur",
+      "blur_radius_px": 10,
+      "feather_px": 24,
+      "note": "盖住主体原字幕的方式：**把字幕那一块模糊掉**，不是压一条黑杠。字幕行整段糊开（boxblur），上下各留 feather 像素渐变过渡，画面其余部分一点不动——原字幕化成一团影子，黄字正好落在同一条上。freeze 与 overlay 都用这一套；photo 换的是一张图，本来就没有原字幕，不用遮。"
+    },
+    "photo": {
+      "sfx": "assets/sfx/相机快门.wav",
+      "sfx_volume": 1.8,
+      "flash_seconds": 0.12,
+      "zoom_pct": {"freeze": 0, "photo": 6.0},
+      "lead_in": 0.14,
+      "tail": 0.35,
+      "note": "「拍照」效果：定住画面的瞬间响一声快门（assets/sfx/相机快门.wav，本 Mode 自带，技能库里没有现成的），画面从白闪回来。**freeze 就定住不动**（zoom_pct.freeze = 0，画面不推进），旁白的黄字落在原字幕那一块上把原字幕盖住；**photo 保留 6% 的缓慢推近**。lead_in 是快门之后等多久开口，tail 是解说完留多久再继续播。快门音量 1.8 时实测峰值 -3dB（再大就削波）。"
+    },
+    "overlay": {
+      "duck": 0.16,
+      "duck_note": "「overlay」型解说：画面照常播，只把主体原声压到 16%，让我的解说盖在上面；原声不是静音，是压低——观众还能听见剧情。"
+    },
+    "bgm_duck": {"base": 0.045, "during_ratio": 0.31},
+    "bgm_duck_note": "解说进行时 BGM 再压一档（压到平时的 31%），解说完恢复。只垫底，绝不能盖过解说。plan 里可以用 bgm.volume 改这一支的基础音量——源片原声很响时（自带语音水印）方案里的 0.045 会垫底到听不见。"
+  },
+  "bgm": {
+    "dir": "bgm/中国风纯音乐---386首",
+    "volume": 0.045,
+    "min_seconds": 180,
+    "rule": "只取纯器乐（无人声）。音量压到 0.045 左右：源片原声本身有台标音轨会偏响，BGM 只做垫底。解说段落再压到 0.014。"
+  },
+  "fade": {"video_in": 1.0, "video_out": 1.0, "audio_in": 1.0, "audio_out": 1.0},
+  "fade_note": "首尾各淡入淡出 1 秒（画面与声音同步）。抖音等平台会循环播放，首尾用同样长度，循环接缝就是一次干净的「沉一下再起」。",
+  "text_fade": {"start": 0.0, "duration": 1.0},
+  "text_fade_note": "文字层跟着画面一起淡入（同样的 1 秒）。台词字幕是烧在主体里的，跟画面同步淡入。",
+  "pipeline": [
+    "1. 选段：定好片段的起止（主体视频从哪一秒到哪一秒）",
+    "2. 规划解说：先写解说词，定每一段解说的落点（at）与形态（freeze / photo / video / overlay）",
+    "3. 生成解说音频：python3 scripts/tts_narration.py --plan <plan.json> --outdir <解说目录>",
+    "4. 需要插照片时：python3 scripts/gen_photo.py --prompt \"...\" --out <照片.png>",
+    "5. 出片：python3 scripts/render_scheme_narration.py --scheme schemes/H2-文字解说.json --plan <plan.json> --outdir <输出目录>",
+    "6. 质检：抽帧看快门那一瞬、黄字有没有盖住原字幕、解说声有没有压住原声"
+  ]
+}

@@ -33,6 +33,7 @@ BGM_DIR = os.path.join(SKILL_ROOT, "bgm")
 BGM_EXT = (".mp3", ".m4a", ".wav", ".aac", ".flac")
 FONT_EXT = (".ttf", ".otf", ".ttc")
 PIC_EXT = (".png", ".jpg", ".jpeg", ".webp")
+SFX_EXT = (".wav", ".mp3", ".ogg")
 BT = chr(96)
 
 
@@ -73,39 +74,57 @@ def font_role(name: str, aliases: Dict[str, List[str]]) -> str:
 
 def scan() -> dict:
     with open(os.path.join(MODE_DIR, "layouts", "layouts.json"), "r", encoding="utf-8") as f:
-        aliases = json.load(f)["fonts"]["user_alias"]
+        fonts_cfg = json.load(f)["fonts"]
+    aliases = fonts_cfg["user_alias"]
 
-    reg: Dict[str, List[dict]] = {"bgm": [], "font": [], "pic": []}
-    for kind, exts in (("bgm", BGM_EXT), ("font", FONT_EXT), ("pic", PIC_EXT)):
-        d = BGM_DIR if kind == "bgm" else os.path.join(ASSETS, kind)
-        os.makedirs(d, exist_ok=True)
-        # 递归子目录:bgm/ 下按风格分了多个库(如「中国风纯音乐---386首」),
-        # 非递归会让整库进不了清单,选曲时根本看不见。
-        for root, dirs, files in os.walk(d):
-            dirs.sort()
-            group = os.path.relpath(root, d)
-            group = "" if group == "." else group
-            for name in sorted(files):
-                if not name.lower().endswith(exts):
-                    continue
-                path = os.path.join(root, name)
-                item = {
-                    "name": name,
-                    "path": os.path.relpath(path, SKILL_ROOT),
-                    "bytes": os.path.getsize(path),
-                    "sha256": sha256(path),
-                }
-                if group:
-                    item["group"] = group
-                if kind == "bgm":
-                    item["duration"] = audio_duration(path)
-                elif kind == "font":
-                    item["family"] = font_family(path)
-                    item["role"] = font_role(name, aliases)
-                else:
-                    with Image.open(path) as im:
-                        item["width"], item["height"] = im.size
-                reg[kind].append(item)
+    # 字体有两个来源：技能根共享目录（各 Mode 共享，优先）与本 Mode 专属目录。
+    # 共享目录里的字体在所有 Mode 渲染结果一致，不会出现「两份拷贝各自漂移」。
+    font_dirs = []
+    if fonts_cfg.get("shared_dir"):
+        font_dirs.append((os.path.join(SKILL_ROOT, fonts_cfg["shared_dir"]),
+                          "共享（技能根 font/）"))
+    font_dirs.append((os.path.join(ASSETS, "font"), "本 Mode 专属"))
+
+    reg: Dict[str, List[dict]] = {"bgm": [], "font": [], "pic": [], "sfx": []}
+    for kind, exts in (("bgm", BGM_EXT), ("font", FONT_EXT), ("pic", PIC_EXT),
+                      ("sfx", SFX_EXT)):
+        if kind == "font":
+            roots = font_dirs
+        else:
+            roots = [(BGM_DIR if kind == "bgm" else os.path.join(ASSETS, kind), "")]
+        for d, base_group in roots:
+            os.makedirs(d, exist_ok=True)
+            # 递归子目录:bgm/ 下按风格分了多个库(如「中国风纯音乐---386首」),
+            # 非递归会让整库进不了清单,选曲时根本看不见。
+            for root, dirs, files in os.walk(d):
+                dirs.sort()
+                group = os.path.relpath(root, d)
+                group = "" if group == "." else group
+                if base_group:
+                    group = base_group if not group else base_group + "/" + group
+                for name in sorted(files):
+                    if not name.lower().endswith(exts):
+                        continue
+                    path = os.path.join(root, name)
+                    item = {
+                        "name": name,
+                        "path": os.path.relpath(path, SKILL_ROOT),
+                        "bytes": os.path.getsize(path),
+                        "sha256": sha256(path),
+                    }
+                    if group:
+                        item["group"] = group
+                    if kind == "bgm":
+                        item["duration"] = audio_duration(path)
+                    elif kind == "sfx":
+                        item["duration"] = audio_duration(path)
+                    elif kind == "font":
+                        item["family"] = font_family(path)
+                        item["role"] = font_role(name, aliases)
+                    else:
+                        with Image.open(path) as im:
+                            item["width"], item["height"] = im.size
+                    reg[kind].append(item)
     return reg
 
 
@@ -120,10 +139,11 @@ def write_markdown(reg: dict, path: str) -> None:
     ]
     titles = {
         "bgm": ("背景音乐 " + BT + "bgm/" + BT + "（技能根目录，各 Mode 共享）", ["时长", "大小"]),
-        "font": ("字体 " + BT + "modes/framed-video/assets/font/" + BT, ["字体族", "归类", "大小"]),
+        "font": ("字体 " + BT + "font/" + BT + "（技能根目录，各 Mode 共享）与 " + BT + "modes/framed-video/assets/font/" + BT + "（本 Mode 专属）", ["字体族", "归类", "大小"]),
         "pic": ("参考截图 " + BT + "modes/framed-video/assets/pic/" + BT, ["尺寸", "大小"]),
+        "sfx": ("音效 " + BT + "modes/framed-video/assets/sfx/" + BT, ["时长", "大小"]),
     }
-    for kind in ("bgm", "font", "pic"):
+    for kind in ("bgm", "font", "pic", "sfx"):
         title, cols = titles[kind]
         out.append("## " + title)
         out.append("")
@@ -145,11 +165,14 @@ def write_markdown(reg: dict, path: str) -> None:
             if kind == "bgm" and g:
                 out.append("### 曲库：" + g + "（%d 首）" % len(lst))
                 out.append("")
+            elif kind == "font" and g:
+                out.append("#### " + g)
+                out.append("")
             out.append("| " + " | ".join(head) + " |")
             out.append("|" + "|".join(["---"] * len(head)) + "|")
             for it in lst:
                 row = [BT + it["name"] + BT]
-                if kind == "bgm":
+                if kind in ("bgm", "sfx"):
                     row += ["%ss" % it["duration"], "%d KB" % (it["bytes"] / 1024)]
                 elif kind == "font":
                     row += [it["family"], it["role"], "%d KB" % (it["bytes"] / 1024)]
@@ -168,9 +191,12 @@ def write_markdown(reg: dict, path: str) -> None:
         "",
         "## 规则",
         "",
+        "- 字体放在技能根目录 " + BT + "font/" + BT + "（各 Mode 共享，与 " + BT + "bgm/" + BT + "同级）：同一份字体在所有 Mode 渲染一致；本 Mode 专属字体放 " + BT + "modes/framed-video/assets/font/" + BT + "，共享目录优先。",
         "- 字体归类：文件名含 " + BT + "serif/song/宋" + BT + " 归衬线，含 " + BT + "sans/hei/黑" + BT + " 归黑体；" + BT + "未归类" + BT + " 的字体不会被自动使用，需要改名或改 " + BT + "layouts.json" + BT + " 的 " + BT + "fonts.user_alias" + BT + "。",
         "- 本 Mode 默认只用黑体粗体；未放字体时回退到系统 Noto CJK。",
         "- 背景音乐放在技能根目录 " + BT + "bgm/" + BT + "（与 " + BT + "voices/" + BT + " 同级，技能级共享，各 Mode 均可取用）。本 Mode 的 BGM 只是可选叠加层，默认保留主体原声。",
+        "- 音效放 " + BT + "modes/framed-video/assets/sfx/" + BT + "：本 Mode 自带的短音效（如方案二的相机快门）；"
+        "用 " + BT + "scripts/make_shutter_sfx.py" + BT + " 之类的脚本合成，生成后重跑本脚本入账。",
         "- " + BT + "bgm/" + BT + " 下按风格分了多个曲库（子目录），清单里按曲库分组列出；选曲先看曲库名再挑具体曲目。",
         "- 叙事类内容（有旁白）一律选**无人声纯音乐**：人声轨会压过台词。BGM 音量默认 0.2，"
         "有旁白时建议降到 **0.05–0.08**，以台词为主。",

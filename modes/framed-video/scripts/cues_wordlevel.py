@@ -38,6 +38,9 @@ WHISPER_MODEL = os.environ.get(
 VAD_MODEL = os.environ.get(
     "VAD_MODEL", "/home/cfcloud/app/whisper/models/ggml-silero-v5.1.2.bin")
 WORK = "/tmp/wl_cues"
+CARDS_JSON = "/tmp/cards.json"      # 每集开头的题卡区间（黑底书法），那上面不挂字幕
+# 行首/行尾不能出现的虚词（裁切后常留下半个词）
+LEAD_JUNK = "的地得了着过而且但也就又和与或及把被让使向从对为以于之其乃则且若如们等很更太挺是有在"
 
 MIN_CHARS, MAX_CHARS = 8, 18
 SOFT_MIN_CHARS = 14         # 逗号处断行时，这一行至少要这么长（太短的句子不必拆碎）
@@ -367,17 +370,23 @@ def split_fast_lines(lines, slices, cps_by_line, max_cps=READ_CPS_FAST, min_spli
 
 
 def split_lines(chars):
-    """切成行。
+    """把文字切成字幕行。
 
-    断行优先级：句末标点 > 逗号/顿号 > 硬断。
+    断行规则（优先级从高到低）：
+    1. 句末标点（。！？；…）——必断；
+    2. 逗号/顿号——**要断**，但前提是「这一行够长（≥5 字）且断完剩下的那段
+       也够长（≥5 字）」，否则会切出一堆碎行；
+    3. 硬断——一行超过 MAX_CHARS 时，优先在行内最后一个逗号处断，
+       实在没有逗号才切字。
 
-    **逗号也要断**：ASR 稿里的逗号正好标出「换人说话」的位置
-    （实测「无力自拔，对对对，嗯」是两个人的话：
-    百里奚说完「无力自拔」，对方附和「对对对，嗯」，百里奚再接着说），
-    不在逗号处断就会把两个人的台词并成一行，看着像一个人一口气说完。
+    为什么要第 2 条的「两边都够长」：只按「够长才断」会把一句话切在半截
+    （实测「苦心经营了十余年，好不容易才等到如此之时机」被切成
+    「…好不容易才等到如此」+「之时机」），观众看着像话没说完。
+    换人说话由**停顿**来断（split_by_pauses），不靠标点。
     """
     END = "。！？；…"
     SOFT = "，、"
+    MINL = 5
     lines, cur = [], ""
     i, n = 0, len(chars)
     while i < n:
@@ -388,56 +397,41 @@ def split_lines(chars):
             lines.append(cur)
             cur = ""
             continue
-        if ch in SOFT and len(cur) >= SOFT_MIN_CHARS:
-            lines.append(cur)
-            cur = ""
-            continue
+        if ch in SOFT and len(cur) >= MINL:
+            nxt = 0                      # 断点到下一个标点之间还剩几个字
+            for c in chars[i:]:
+                if c in END or c in SOFT:
+                    break
+                nxt += 1
+            if nxt >= MINL:
+                lines.append(cur)
+                cur = ""
+                continue
         if len(cur) >= MAX_CHARS:
-            cut = max(cur.rfind(c) for c in SOFT)     # cur 内的 0-based 下标
-            if cut + 1 >= SOFT_MIN_CHARS:              # 断出来那一行至少这么长
+            cut = max(cur.rfind(c) for c in SOFT)      # cur 内 0-based 下标
+            if cut + 1 >= MINL:
                 lines.append(cur[:cut + 1])
                 cur = cur[cut + 1:]
                 continue
-            if i < n and chars[i] in END:              # 下一个字是句末标点就带上它
+            if i < n and chars[i] in END:               # 带上后面的句末标点
                 cur += chars[i]
                 i += 1
             lines.append(cur)
             cur = ""
     if cur.strip():
-        # 末尾的碎片并回上一行；但别把上一行撑到超过单行宽度
-        if lines and (len(lines[-1]) + len(cur) <= MAX_CHARS or
-                      (len(cur) <= 2 and len(lines[-1]) + len(cur) <= MAX_CHARS + 2)):
+        if lines and len(lines[-1]) + len(cur) <= MAX_CHARS + 2:
             lines[-1] += cur
         else:
             lines.append(cur)
     return lines
 
 
-CARDS_JSON = "/tmp/cards.json"
-# 行首/行尾不能出现的虚词（裁切后常留下半个词）
-LEAD_JUNK = "的地得了着过而且但也就又和与或及把被让使向从对为以于之其乃则且若如们等很更太挺是有在"
-
-
 def load_cards(path=CARDS_JSON):
+    """题卡区间表：{集名: 题卡结束秒}。"""
     try:
         return json.load(open(path, encoding="utf-8"))
     except Exception:
         return {}
-
-
-def clean_edges(lines):
-    """首行去掉行首虚词，末行去掉行尾虚词。"""
-    if lines:
-        l = lines[0].lstrip()
-        while l and l[0] in LEAD_JUNK:
-            l = l[1:]
-        lines[0] = l
-    if lines:
-        l = lines[-1].rstrip()
-        while l and l[-1] in LEAD_JUNK:
-            l = l[:-1]
-        lines[-1] = l
-    return [l for l in lines if l.strip()]
 
 
 def build(asr_srt, s0, e0, wh_json, pauses=None, card_end=0.0):
@@ -445,6 +439,13 @@ def build(asr_srt, s0, e0, wh_json, pauses=None, card_end=0.0):
     mtl = mimo_chars(segs, s0, e0)
     wtl = whisper_chars(wh_json, s0)
     times, kind = align(mtl, wtl)
+    # whisper 没听清时（老录音、轻声、口音），时间轴和文字都对不上，
+    # 裁剪会把台词切成「与误听重合的那几个字」，字幕全错。
+    # 这时退回纯 ASR 时间轴：文字用 ASR 的（更准），时间粗一点但至少是原话。
+    eq_n = sum(1 for k in kind if k == "equal")
+    if wtl and eq_n / max(1, len(kind)) < 0.45:
+        times = [t for t, _, _ in mtl]
+        kind = ["equal"] * len(kind)
     # 裁掉片段外的话
     chars, times, _ = trim_to_window(
         [c for _, c, _ in mtl], times, kind, [t for t, _, _ in mtl],
@@ -501,8 +502,34 @@ def build(asr_srt, s0, e0, wh_json, pauses=None, card_end=0.0):
     return res
 
 
+def _whisper_run(wav, pref, use_vad=True):
+    cmd = [WHISPER_CLI, "-m", WHISPER_MODEL, "-f", wav, "-l", "zh",
+           "-t", "6", "-ojf", "-of", pref]
+    if use_vad:
+        cmd[5:5] = ["--vad", "-vm", VAD_MODEL]
+    subprocess.run(cmd, check=True, capture_output=True, timeout=900)
+    return pref + ".json"
+
+
+def _covered_seconds(js_path):
+    """这个 whisper 结果覆盖了片段里的多少秒。"""
+    try:
+        j = json.load(open(js_path, encoding="utf-8"))
+    except Exception:
+        return 0.0
+    tot = 0.0
+    for s in j.get("transcription", []):
+        tot += to_secs(s["timestamps"]["to"]) - to_secs(s["timestamps"]["from"])
+    return tot
+
+
 def run_whisper(src, start, duration, no, work=WORK):
-    """对这一支的片段跑 whisper-cli，拿词级时间戳。"""
+    """对这一支的片段跑 whisper-cli，拿词级时间戳。
+
+    **silero VAD 在老录音上会漏**：实测《东周列国》一段 78 秒的素材，
+    VAD 只留下最后 4 秒（阈值降到 0.15 也一样），字幕就没了。
+    所以 VAD 跑完后检查覆盖率，不足 30% 就**再跑一遍不带 VAD**的。
+    """
     os.makedirs(work, exist_ok=True)
     wav = os.path.join(work, f"{no}.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}",
@@ -510,10 +537,12 @@ def run_whisper(src, start, duration, no, work=WORK):
                     "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", wav],
                    check=True, timeout=180)
     pref = os.path.join(work, f"{no}")
-    subprocess.run([WHISPER_CLI, "-m", WHISPER_MODEL, "-f", wav, "-l", "zh",
-                    "-t", "6", "--vad", "-vm", VAD_MODEL, "-ojf", "-of", pref],
-                   check=True, capture_output=True, timeout=600)
-    return pref + ".json"
+    js = _whisper_run(wav, pref, use_vad=True)
+    if _covered_seconds(js) < duration * 0.3:
+        js = _whisper_run(wav, pref + ".novad", use_vad=False)
+        os.replace(js, pref + ".json")
+        js = pref + ".json"
+    return js
 
 
 def main():

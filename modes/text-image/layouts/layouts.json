@@ -32,6 +32,7 @@
     "sans": {
       "candidates": ["/Library/Fonts/SourceHanSansSC-Medium.otf", "/System/Library/Fonts/STHeiti Medium.ttc#1", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]
     },
+    "shared_dir": "font",
     "user_dir": "assets/font",
     "user_alias": {
       "serif": ["serif", "song", "宋", "宋体"],

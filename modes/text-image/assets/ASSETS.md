@@ -809,16 +809,21 @@
 | `06【人声干声】影视原声-先救自己再谈慈悲.mp3` | 9.12s | 214 KB | de513e7deaa3 |
 | `07【人声干声】演讲实况-见面会商业分享.mp3` | 11.52s | 270 KB | 442aadfa3105 |
 
-### 曲库：经典纯音乐15秒（2 首）
+### 曲库：经典纯音乐15秒（3 首）
 
 | 文件 | 时长 | 大小 | sha256 前 12 位 |
 |---|---|---|---|
 | `05【人声干声】对古文理解-苏轼文论·心有多大世界就有多高.mp3` | 12.96s | 304 KB | 2720e67d5668 |
 | `10【人声干声】职场沟通-善意的批评与情绪投射.mp3` | 9.38s | 220 KB | b82e2318e970 |
+| `影视原声-晚霞空镜 15.mp3` | 14.5s | 340 KB | ef2be3ac5385 |
 
-## 字体 `modes/text-image/assets/font/`
+## 字体 `font/`（技能根目录，各 Mode 共享）与 `modes/text-image/assets/font/`（本 Mode 专属）
 
-（空）
+#### 共享（技能根 font/）
+
+| 文件 | 字体族 | 归类 | 大小 | sha256 前 12 位 |
+|---|---|---|---|---|
+| `DouyinSansBold-sans.ttf` | DouyinSans / Bold | sans | 1874 KB | fbecfacdfac3 |
 
 ## 参考截图 `modes/text-image/assets/pic/`
 
@@ -838,6 +843,7 @@
 
 ## 规则
 
+- 字体放在技能根目录 `font/`（各 Mode 共享，与 `bgm/` 同级）：同一份字体在所有 Mode 渲染一致；本 Mode 专属字体放 `modes/text-image/assets/font/`，共享目录优先。
 - 字体归类：文件名含 `serif/song/宋` 归衬线，含 `sans/hei/黑` 归黑体；`未归类` 的字体不会被自动使用，需要改名或改 `layouts.json` 的 `fonts.user_alias`。
 - `modes/text-image/assets/pic/` 只放布局参考截图，不作为背景素材来源。
 - 背景音乐放在技能根目录 `bgm/`（与 `voices/` 同级，技能级共享，各 Mode 均可取用）：用户自备文件放入该目录；或经 mcode-tools 连接器生成（connector__matrix__batch_text_to_music，纯音乐省略 lyrics），生成后下载登记到该目录。

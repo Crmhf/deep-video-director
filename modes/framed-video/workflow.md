@@ -24,6 +24,7 @@
 
 开始前完整读取：
 
+- [方案库](schemes/README.md)与目标方案说明（`schemes/H1-国产历史剧.md`）——**先看有没有现成方案**
 - [布局库](layouts/README.md)（含几何公式与决策规则）与目标布局说明（`layouts/F1–F4`）
 - [上下区底图与文字样式规范](band-style-guide.md)
 - 选定的 [上下区底 style](styles/)（`solid-blue-band` / `blurred-bleed-band` / `dark-navy-gradient-band`）
@@ -53,9 +54,30 @@
    **注意**：本地视频服务只支持 9:16 与 16:9 两个尺寸桶（实际对齐到 704×1280 / 1280×704）。
    需要 4:3 或 1:1 主体时，生成 16:9 片段再用 `fit: "cover"` 居中裁切；不要直接向服务请求 1:1。
 
-2. **选布局并校验。**
+2. **选方案与布局并校验。**
+
+   先看 [方案库](schemes/README.md)：有现成方案就用方案的脚本出片——
+   **H1 国产历史剧**只做包装；**H2 文字解说**在包装之上再加一层「我的解说」。
+   方案已经把文案规则、字幕样式、BGM 音量、台标擦除都定好了：
 
    ```bash
+   cd modes/framed-video
+   python3 scripts/cues_wordlevel.py --plan <plan.json> --no 108 \
+     --asr-dir <ASR稿目录> --src-dir <主体目录> --out /tmp/cues_108.json
+   python3 scripts/render_scheme.py --scheme schemes/H1-国产历史剧.json \
+     --plan <plan.json> --no 108 --outdir <输出目录> --cues /tmp/cues_108.json
+   ```
+
+   没有现成方案时，按下面的通用流程选布局：
+
+   ```bash
+   # 方案二（H2 文字解说）：先生成解说配音，再出片
+   python3 modes/framed-video/scripts/tts_narration.py \
+       --plan <plan.H2.json> --outdir <解说目录>
+   python3 modes/framed-video/scripts/render_scheme_narration.py \
+       --scheme modes/framed-video/schemes/H2-文字解说.json \
+       --plan <plan.H2.json> --outdir <输出目录> --narration-dir <解说目录>
+
    # 产物目录：<videoRoot>/<YYYYMMDD>/<作品名>/（videoRoot 见 config/paths.json）
    python3 modes/framed-video/scripts/plan_framed_video.py \
      --subject <作品名>/temp/videos/主体.mp4 --aspect auto \
@@ -66,6 +88,13 @@
 
    脚本按文字字段推荐布局、推导三段几何、用真实字体校验行数与上下区高度，并写出骨架规格。
    **把推荐结果给用户确认**，尤其是布局选择与「下区到底放不放文字」。
+   出一类新的片子时，**新建一个方案**（`schemes/<id>.json` + 说明），
+   不要去改已有方案——方案是「一整类片子的规格」，改一个等于把它出过的片子都改了。
+
+   **要做「我的解说」就用 H2**（不必新写一套流程）：主体照常播，播到需要解释的
+   地方插一段解说，解说配黄字字幕压在主体原字幕的位置上把原字幕盖住；
+   画面可以定住（拍照）、换成照片、换成别的视频，也可以照常播（overlay）。
+   完整流程见 [H2 文字解说](schemes/H2-文字解说.md)。
 
 3. **补全规格文件。** 骨架里 `subject.path`、`bgm`、`output` 是空的，补上即可。字段说明见下方[规格字段](#规格字段)。
 
@@ -183,7 +212,7 @@ modes/framed-video/
 ├── assets/
 │   ├── ASSETS.md                      # 资产总账（扫描生成）
 │   ├── registry.json                  # 机器可读清单（扫描生成）
-│   ├── font/                          # 字体（可选）
+│   ├── font/                          # 本 Mode 专属字体（可选；共享字体在技能根 font/）
 │   └── pic/                           # 参考截图（3 个参考视频的全帧/三段裁切/实测标注）
 ├── scripts/
 │   ├── plan_framed_video.py           # 决策层：选布局、推导几何、校验行数与高度
@@ -192,6 +221,24 @@ modes/framed-video/
 │   └── _fv_common.py                  # 共享工具（几何、字体、换行、文字精灵、底图）
 └── templates/spec.example.json        # 规格示例
 ```
+
+## 批量生产（系列化短片）
+
+一支一支做之外，本 Mode 也用于成批产出同一题材的系列短片（例：《东周列国·春秋篇》
+拆成 300 支竖屏名句片）。批量时的要点：
+
+1. **选段要按「窗口」而不是「句子」**：名句常被切段切碎，按 60–180 秒的连续语段取，
+   再在窗口内挑出可独立成立的那一句做标题与文案。
+2. **同集条目之间不能时间重叠**，并且留出间隔，否则成片会看起来重复。
+3. **字幕必须贴语音**：时间戳取自 ASR 的词级/句级时间戳，文字取自更准的那一份转写；
+   两者按「字符按比例铺到时间轴」对齐，再按标点切成 8–24 字的字幕行。
+   不要把整段文字按字数摊到时长上——字幕会明显跟不上台词。
+4. **有旁白时 BGM 压到 0.05–0.08**，并只用无人声纯音乐曲库。
+5. **性能**：F1 的上下区是 `gblur` 做的（sigma ≈ 3% H），在全画布上非常慢。
+   批量时可先降到 1/4 尺寸模糊再放大，视觉几乎一致而耗时降到 1/10 以内。
+   编码用 `preset veryfast`，几何与观感不受影响。
+6. **渲染并发要克制**：每支限 4 线程、整体并发 2–3，避免把机器压满
+   （ffmpeg 编码是 CPU 密集，多路并发会互相抢核）。
 
 ## 当前状态
 

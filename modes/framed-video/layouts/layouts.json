@@ -5,7 +5,10 @@
     "fps": 30,
     "fps_note": "spec.canvas.fps 省略时沿用主体视频的帧率，避免音画错位；参考视频为 24–30fps。",
     "ratios": {
-      "9:16": [1080, 1920]
+      "9:16": [
+        1080,
+        1920
+      ]
     },
     "ratio_note": "本 Mode 的画布固定为 9:16 竖屏容器；需要 720x1280 时在 spec.canvas 里写 width/height 覆盖。"
   },
@@ -38,15 +41,39 @@
   },
   "fonts": {
     "serif": {
-      "candidates": ["/Library/Fonts/SourceHanSerifSC-Bold.otf", "/System/Library/Fonts/Supplemental/Songti.ttc#1", "/System/Library/Fonts/Songti.ttc#1", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc", "/usr/share/fonts/truetype/arphic/uming.ttc"]
+      "candidates": [
+        "/Library/Fonts/SourceHanSerifSC-Bold.otf",
+        "/System/Library/Fonts/Supplemental/Songti.ttc#1",
+        "/System/Library/Fonts/Songti.ttc#1",
+        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/arphic/uming.ttc"
+      ]
     },
     "sans": {
-      "candidates": ["/Library/Fonts/SourceHanSansSC-Medium.otf", "/System/Library/Fonts/STHeiti Medium.ttc#1", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"]
+      "candidates": [
+        "/Library/Fonts/SourceHanSansSC-Medium.otf",
+        "/System/Library/Fonts/STHeiti Medium.ttc#1",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"
+      ]
     },
+    "shared_dir": "font",
     "user_dir": "assets/font",
     "user_alias": {
-      "serif": ["serif", "song", "宋", "宋体"],
-      "sans": ["sans", "hei", "黑", "黑体"]
+      "serif": [
+        "serif",
+        "song",
+        "宋",
+        "宋体"
+      ],
+      "sans": [
+        "sans",
+        "hei",
+        "黑",
+        "黑体"
+      ]
     }
   },
   "layouts": {
@@ -54,7 +81,7 @@
       "name": "居中主体式",
       "reference": "assets/pic/ref-F1-居中主体式-全帧.png",
       "reference_video": "720x1280 / 9:16 / 16.9s / 主体 1:1 居中，上下区等高",
-      "summary": "1:1 主体居中，上下区等高；上下区用主体视频模糊拉伸铺满，标题白字带深描边、副标题黄色；下区只放右下角来源/署名小字。",
+      "summary": "1:1 主体居中，上下区等高；上下区用主体视频模糊拉伸铺满。上区：白色主标题居中 + 黄色解释段居左（2-3 排）；下区：左侧出处行 + 详解多行 + 左下角标签。",
       "top_ratio": 0.5,
       "default_subject_aspect": "1:1",
       "band": {
@@ -64,32 +91,81 @@
         "saturation": 1.0
       },
       "band_stack": {
-        "top": {"align_v": "center", "pad_pct": 0},
-        "bottom": {"align_v": "top", "pad_pct": 0}
+        "top": {
+          "align_v": "center",
+          "pad_pct": 0
+        },
+        "bottom": {
+          "align_v": "top",
+          "pad_pct": 0
+        }
       },
-      "max_lines": {"title": 2, "subtitle": 2, "credit": 1},
+      "max_lines": {
+        "title": 2,
+        "subtitle": 3,
+        "credit": 1,
+        "note": 9
+      },
       "blocks": [
         {
-          "role": "title", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 3.6, "max_width_pct": 92,
-          "color": "#F8F8F8", "stroke_pct": 0.32, "stroke_color": "#1A1A1A",
+          "role": "title",
+          "band": "top",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 3.6,
+          "max_width_pct": 92,
+          "color": "#F8F8F8",
+          "stroke_pct": 0.32,
+          "stroke_color": "#1A1A1A",
           "gap_before_pct": 0
         },
         {
-          "role": "subtitle", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 3.2, "max_width_pct": 92,
-          "color": "#F8D800", "stroke_pct": 0.32, "stroke_color": "#1A1A1A",
+          "role": "subtitle",
+          "band": "top",
+          "kind": "text",
+          "align": "left",
+          "x_pct": 6,
+          "font": "sans",
+          "size_pct": 2.6,
+          "max_width_pct": 88,
+          "color": "#F8D800",
+          "stroke_pct": 0.32,
+          "stroke_color": "#1A1A1A",
           "gap_before_pct": 1.9
         },
         {
-          "role": "credit", "band": "bottom", "kind": "text",
-          "align": "right", "x_pct": 94.4,
-          "font": "sans", "size_pct": 1.57, "max_width_pct": 60,
-          "color": "#F8F8F8", "stroke_pct": 0.14, "stroke_color": "#1A1A1A",
+          "role": "note",
+          "band": "bottom",
+          "kind": "text",
+          "align": "left",
+          "x_pct": 6,
+          "font": "sans",
+          "size_pct": 1.5,
+          "max_width_pct": 88,
+          "color": "#EDEDED",
+          "stroke_pct": 0.12,
+          "stroke_color": "#1A1A1A",
           "allow_small": true,
-          "align_v": "bottom", "pad_pct": 1.8
+          "align_v": "top",
+          "pad_pct": 1.2
+        },
+        {
+          "role": "credit",
+          "band": "bottom",
+          "kind": "text",
+          "align": "left",
+          "x_pct": 6,
+          "font": "sans",
+          "size_pct": 1.57,
+          "max_width_pct": 60,
+          "color": "#F8F8F8",
+          "stroke_pct": 0.14,
+          "stroke_color": "#1A1A1A",
+          "allow_small": true,
+          "align_v": "bottom",
+          "pad_pct": 1.8
         }
       ]
     },
@@ -106,54 +182,105 @@
         "bottom_color": "#31437B"
       },
       "band_stack": {
-        "top": {"align_v": "bottom", "pad_pct": 1.9},
-        "bottom": {"align_v": "top", "pad_pct": 3.3}
+        "top": {
+          "align_v": "bottom",
+          "pad_pct": 1.9
+        },
+        "bottom": {
+          "align_v": "top",
+          "pad_pct": 3.3
+        }
       },
-      "max_lines": {"title": 2, "subtitle": 2, "brand": 1, "brand_sub": 1, "tagline": 2, "credit": 1},
+      "max_lines": {
+        "title": 2,
+        "subtitle": 2,
+        "brand": 1,
+        "brand_sub": 1,
+        "tagline": 2,
+        "credit": 1
+      },
       "blocks": [
         {
-          "role": "title", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 4.03, "max_width_pct": 88,
-          "color": "#F8F8F8", "stroke_pct": 0,
+          "role": "title",
+          "band": "top",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 4.03,
+          "max_width_pct": 88,
+          "color": "#F8F8F8",
+          "stroke_pct": 0,
           "gap_before_pct": 0
         },
         {
-          "role": "subtitle", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 4.91, "max_width_pct": 92,
-          "color": "#F8D800", "stroke_pct": 0,
+          "role": "subtitle",
+          "band": "top",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 4.91,
+          "max_width_pct": 92,
+          "color": "#F8D800",
+          "stroke_pct": 0,
           "gap_before_pct": 1.41
         },
         {
-          "role": "brand", "band": "bottom", "kind": "brand",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 3.3, "height_pct": 2.4, "max_width_pct": 60,
-          "color": "#F8F8F8", "stroke_pct": 0,
+          "role": "brand",
+          "band": "bottom",
+          "kind": "brand",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 3.3,
+          "height_pct": 2.4,
+          "max_width_pct": 60,
+          "color": "#F8F8F8",
+          "stroke_pct": 0,
           "gap_before_pct": 0
         },
         {
-          "role": "brand_sub", "band": "bottom", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 1.89, "max_width_pct": 60,
-          "color": "#F8F8F8", "stroke_pct": 0,
+          "role": "brand_sub",
+          "band": "bottom",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 1.89,
+          "max_width_pct": 60,
+          "color": "#F8F8F8",
+          "stroke_pct": 0,
           "gap_before_pct": 1.67
         },
         {
-          "role": "tagline", "band": "bottom", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 3.95, "max_width_pct": 94,
-          "color": "#D8D0BC", "stroke_pct": 0,
+          "role": "tagline",
+          "band": "bottom",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 3.95,
+          "max_width_pct": 94,
+          "color": "#D8D0BC",
+          "stroke_pct": 0,
           "gap_before_pct": 3.07,
           "line_gap_pct": 2.4
         },
         {
-          "role": "credit", "band": "bottom", "kind": "text",
-          "align": "left", "x_pct": 2.2,
-          "font": "sans", "size_pct": 1.32, "max_width_pct": 60,
-          "color": "#A4B0C8", "stroke_pct": 0,
+          "role": "credit",
+          "band": "bottom",
+          "kind": "text",
+          "align": "left",
+          "x_pct": 2.2,
+          "font": "sans",
+          "size_pct": 1.32,
+          "max_width_pct": 60,
+          "color": "#A4B0C8",
+          "stroke_pct": 0,
           "allow_small": true,
-          "align_v": "bottom", "pad_pct": 2.1
+          "align_v": "bottom",
+          "pad_pct": 2.1
         }
       ]
     },
@@ -166,42 +293,88 @@
       "default_subject_aspect": "4:3",
       "band": {
         "style": "gradient",
-        "top_colors": ["#030814", "#050A20"],
-        "bottom_colors": ["#08183C", "#09337D", "#062D70"],
+        "top_colors": [
+          "#030814",
+          "#050A20"
+        ],
+        "bottom_colors": [
+          "#08183C",
+          "#09337D",
+          "#062D70"
+        ],
         "decor": "arcs"
       },
       "band_stack": {
-        "top": {"align_v": "bottom", "pad_pct": 3.1},
-        "bottom": {"align_v": "top", "pad_pct": 3.4}
+        "top": {
+          "align_v": "bottom",
+          "pad_pct": 3.1
+        },
+        "bottom": {
+          "align_v": "top",
+          "pad_pct": 3.4
+        }
       },
-      "max_lines": {"title": 2, "subtitle": 2, "brand": 1, "brand_sub": 1, "credit": 1},
+      "max_lines": {
+        "title": 2,
+        "subtitle": 2,
+        "brand": 1,
+        "brand_sub": 1,
+        "credit": 1
+      },
       "blocks": [
         {
-          "role": "title", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 4.8, "max_width_pct": 95,
-          "color": "#F8D800", "stroke_pct": 0.3, "stroke_color": "#000000",
+          "role": "title",
+          "band": "top",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 4.8,
+          "max_width_pct": 95,
+          "color": "#F8D800",
+          "stroke_pct": 0.3,
+          "stroke_color": "#000000",
           "gap_before_pct": 0
         },
         {
-          "role": "subtitle", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 4.84, "max_width_pct": 95,
-          "color": "#F8D800", "stroke_pct": 0.3, "stroke_color": "#000000",
+          "role": "subtitle",
+          "band": "top",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 4.84,
+          "max_width_pct": 95,
+          "color": "#F8D800",
+          "stroke_pct": 0.3,
+          "stroke_color": "#000000",
           "gap_before_pct": 0.86
         },
         {
-          "role": "brand", "band": "bottom", "kind": "brand",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 4.2, "height_pct": 3.44, "max_width_pct": 70,
-          "color": "#F8F8F8", "stroke_pct": 0,
+          "role": "brand",
+          "band": "bottom",
+          "kind": "brand",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 4.2,
+          "height_pct": 3.44,
+          "max_width_pct": 70,
+          "color": "#F8F8F8",
+          "stroke_pct": 0,
           "gap_before_pct": 0
         },
         {
-          "role": "brand_sub", "band": "bottom", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 1.8, "max_width_pct": 70,
-          "color": "#F8F8F8", "stroke_pct": 0,
+          "role": "brand_sub",
+          "band": "bottom",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 1.8,
+          "max_width_pct": 70,
+          "color": "#F8F8F8",
+          "stroke_pct": 0,
           "allow_small": true,
           "gap_before_pct": 0.7
         }
@@ -220,23 +393,44 @@
         "bottom_color": "#213466"
       },
       "band_stack": {
-        "top": {"align_v": "center", "pad_pct": 0},
-        "bottom": {"align_v": "top", "pad_pct": 0}
+        "top": {
+          "align_v": "center",
+          "pad_pct": 0
+        },
+        "bottom": {
+          "align_v": "top",
+          "pad_pct": 0
+        }
       },
-      "max_lines": {"title": 2, "subtitle": 2},
+      "max_lines": {
+        "title": 2,
+        "subtitle": 2
+      },
       "blocks": [
         {
-          "role": "title", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 3.6, "max_width_pct": 92,
-          "color": "#F8F8F8", "stroke_pct": 0,
+          "role": "title",
+          "band": "top",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 3.6,
+          "max_width_pct": 92,
+          "color": "#F8F8F8",
+          "stroke_pct": 0,
           "gap_before_pct": 0
         },
         {
-          "role": "subtitle", "band": "top", "kind": "text",
-          "align": "center", "x_pct": 50,
-          "font": "sans", "size_pct": 3.2, "max_width_pct": 92,
-          "color": "#F8D800", "stroke_pct": 0,
+          "role": "subtitle",
+          "band": "top",
+          "kind": "text",
+          "align": "center",
+          "x_pct": 50,
+          "font": "sans",
+          "size_pct": 3.2,
+          "max_width_pct": 92,
+          "color": "#F8D800",
+          "stroke_pct": 0,
           "gap_before_pct": 1.9
         }
       ]

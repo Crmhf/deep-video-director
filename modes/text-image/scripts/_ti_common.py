@@ -16,6 +16,7 @@ from PIL import ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODE_DIR = os.path.dirname(HERE)
+SKILL_ROOT = os.path.dirname(os.path.dirname(MODE_DIR))
 LAYOUTS_PATH = os.path.join(MODE_DIR, "layouts", "layouts.json")
 
 # 避头尾：这些标点不能出现在行首 / 行尾
@@ -68,19 +69,33 @@ def _classify_user_font(filename: str, aliases: Dict[str, List[str]]) -> Optiona
     return None
 
 
+def _font_dirs(cfg: dict) -> List[str]:
+    """字体查找顺序：技能根共享目录优先，其次本 Mode 专属目录。
+
+    共享目录（默认 ``<技能根>/font/``）里的字体对所有 Mode 生效，
+    同一份字体在哪个 Mode 渲染都一致；本 Mode 目录只放该 Mode 专用的字体。
+    """
+    dirs: List[str] = []
+    shared = cfg.get("shared_dir")
+    if shared:
+        dirs.append(os.path.join(SKILL_ROOT, shared))
+    dirs.append(os.path.join(MODE_DIR, cfg["user_dir"]))
+    return dirs
+
+
 def _user_fonts() -> Dict[str, str]:
-    """扫描 assets/font，按文件名归入 serif / sans。"""
+    """扫描共享字体目录与本 Mode 的 assets/font，按文件名归入 serif / sans。"""
     cfg = load_layouts()["fonts"]
-    user_dir = os.path.join(MODE_DIR, cfg["user_dir"])
     found: Dict[str, str] = {}
-    if not os.path.isdir(user_dir):
-        return found
-    for name in sorted(os.listdir(user_dir)):
-        if not name.lower().endswith((".ttf", ".otf", ".ttc")):
+    for user_dir in _font_dirs(cfg):
+        if not os.path.isdir(user_dir):
             continue
-        role = _classify_user_font(name, cfg["user_alias"])
-        if role and role not in found:
-            found[role] = os.path.join(user_dir, name)
+        for name in sorted(os.listdir(user_dir)):
+            if not name.lower().endswith((".ttf", ".otf", ".ttc")):
+                continue
+            role = _classify_user_font(name, cfg["user_alias"])
+            if role and role not in found:
+                found[role] = os.path.join(user_dir, name)
     return found
 
 
@@ -99,7 +114,8 @@ def resolve_font_path(role: str) -> str:
             return ref
     raise LayoutError(
         f"找不到可用的 {role} 字体。候选：{cfg[role]['candidates']}；"
-        f"或把字体放进 {cfg['user_dir']}/（文件名含 serif/song/宋 或 sans/hei/黑）。"
+        f"或把字体放进共享目录 {_font_dirs(cfg)[0]}/ 或本 Mode 的 "
+        f"{cfg['user_dir']}/（文件名含 serif/song/宋 或 sans/hei/黑）。"
     )
 
 

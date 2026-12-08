@@ -6305,28 +6305,61 @@
       "duration": 11.52
     },
     {
-      "name": "05【人声干声】对古文理解-苏轼文论·心有多大世界就有多高.mp3",
-      "path": "bgm/经典纯音乐15秒/05【人声干声】对古文理解-苏轼文论·心有多大世界就有多高.mp3",
-      "bytes": 311632,
-      "sha256": "2720e67d566818aba498e9ca9a90ba363c6244a6a2a6876bb3096db460e2ab6b",
+      "name": "289b49146e83cb73fcb3b86c68d62aea.mp3",
+      "path": "bgm/经典纯音乐15秒/289b49146e83cb73fcb3b86c68d62aea.mp3",
+      "bytes": 201247,
+      "sha256": "c1bddc976b3eb5b898967b3a438d3d7f87634ed80a66abfcffe97eaaadb5cf9e",
+      "group": "经典纯音乐15秒",
+      "duration": 8.39
+    },
+    {
+      "name": "42e6c671bb1180b8783f1f2d4db80072.mp3",
+      "path": "bgm/经典纯音乐15秒/42e6c671bb1180b8783f1f2d4db80072.mp3",
+      "bytes": 276480,
+      "sha256": "4602d848e691b37bb0bd5f855526676e9e06f272de0677d7e31839b575fdb660",
+      "group": "经典纯音乐15秒",
+      "duration": 11.52
+    },
+    {
+      "name": "4a97ebe999013fa0780041b49b3ce039.mp3",
+      "path": "bgm/经典纯音乐15秒/4a97ebe999013fa0780041b49b3ce039.mp3",
+      "bytes": 152973,
+      "sha256": "7226b1b6498850cf33ac041669e65efc1bd4fd41255be5702334be3a3a4a93c7",
+      "group": "经典纯音乐15秒",
+      "duration": 6.37
+    },
+    {
+      "name": "91269c3c06e6f26d5798504ea9f90b47.mp3",
+      "path": "bgm/经典纯音乐15秒/91269c3c06e6f26d5798504ea9f90b47.mp3",
+      "bytes": 310961,
+      "sha256": "dc3a2c930ab14c204f3b0498c67e8515a4ce551e06721462c486bacc21dc0b61",
       "group": "经典纯音乐15秒",
       "duration": 12.96
     },
     {
-      "name": "10【人声干声】职场沟通-善意的批评与情绪投射.mp3",
-      "path": "bgm/经典纯音乐15秒/10【人声干声】职场沟通-善意的批评与情绪投射.mp3",
-      "bytes": 225742,
-      "sha256": "b82e2318e970f1ff0cce1af76ba83287f5e658497146231a8a25095ce02ae53a",
+      "name": "c77d0eaf9fbb70862379717c45031cf5.mp3",
+      "path": "bgm/经典纯音乐15秒/c77d0eaf9fbb70862379717c45031cf5.mp3",
+      "bytes": 312215,
+      "sha256": "707ab22c23f6d7d14b4c380580a5fee494d9ca813c0d3a09f551eb276e8ff795",
       "group": "经典纯音乐15秒",
-      "duration": 9.38
+      "duration": 13.01
+    },
+    {
+      "name": "影视原声-晚霞空镜 15.mp3",
+      "path": "bgm/经典纯音乐15秒/影视原声-晚霞空镜 15.mp3",
+      "bytes": 348622,
+      "sha256": "ef2be3ac538525dae19dd8ad5a71b7db6d96b8bbb0d8340590a9fadfa1350614",
+      "group": "经典纯音乐15秒",
+      "duration": 14.5
     }
   ],
   "font": [
     {
       "name": "DouyinSansBold-sans.ttf",
-      "path": "modes/framed-video/assets/font/DouyinSansBold-sans.ttf",
+      "path": "font/DouyinSansBold-sans.ttf",
       "bytes": 1919404,
       "sha256": "fbecfacdfac33982774e301073a8d357a09c698cd3134bb6ddec0f5bfc268fa1",
+      "group": "共享（技能根 font/）",
       "family": "DouyinSans / Bold",
       "role": "sans"
     }
@@ -6459,6 +6492,15 @@
       "sha256": "cfd3cb6f1c2823760370326197a79f2ec0e715f5eaf839f124a721cb3709e15a",
       "width": 540,
       "height": 960
+    }
+  ],
+  "sfx": [
+    {
+      "name": "相机快门.wav",
+      "path": "modes/framed-video/assets/sfx/相机快门.wav",
+      "bytes": 40364,
+      "sha256": "7d2ec4db62eb8c33a56f115a8523e218f291dc99e62a3ed2662cfa0c485d42d5",
+      "duration": 0.42
     }
   ]
 }
