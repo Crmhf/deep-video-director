@@ -408,7 +408,7 @@ deep-video-director/
 │   ├── voiceover-guide.md
 │   ├── video-merging-guide.md
 │   └── ...
-├── voices/                # 内置音色库
+├── voices/                # 内置音色库（软链接 → /home/cfcloud/app/asset/voices/）
 ├── bgm/                   # 共享背景音乐库（各 Mode 通用）
 ├── SKILL.md               # Agent Skill 定义
 └── README.md              # 本文件
@@ -441,7 +441,7 @@ deep-video-director/
   - Windows: `winget install Gyan.FFmpeg`
 - **Python 3 + Pillow**：Text-Image 与 Stock-Footage-Video 模式需要（决策脚本与渲染脚本）；Stock-Footage-Video 另需 numpy（配音整理与文字层合成）
   - `pip install Pillow numpy`
-- **中文字体**：Text-Image 默认使用系统自带的 Songti SC Bold（衬线）与 Heiti SC Medium（黑体）；也可以把字体放进 `modes/text-image/assets/font/` 后运行 `scan_assets.py` 登记。Stock-Footage-Video 的粗黑体用技能自带的 `font/DouyinSansBold-sans.ttf`，宋体与常规字重取系统 Noto Sans / Serif CJK（Ubuntu：`apt install fonts-noto-cjk`），或把字体放进技能根目录的 `font/`。
+- **中文字体**：Text-Image 默认使用系统自带的 Songti SC Bold（衬线）与 Heiti SC Medium（黑体）；也可以把字体放进 `modes/text-image/assets/font/` 后运行 `scan_assets.py` 登记。Stock-Footage-Video 的粗黑体用共享素材库的 `font/DouyinSansBold-sans.ttf`（`font/` 是指向 `/home/cfcloud/app/asset/font/` 的软链接），宋体与常规字重取系统 Noto Sans / Serif CJK（Ubuntu：`apt install fonts-noto-cjk`），或把字体放进技能根目录的 `font/`。
 
 ### Q4: 视频比例怎么选择？
 

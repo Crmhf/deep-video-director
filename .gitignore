@@ -6,11 +6,18 @@ output
 # 本地私有：真实 API Key（密钥只存 ak/key.md，仓库不携带）
 /ak/
 
-# 本地私有：背景音乐库（素材不随仓库分发，克隆后需自备）
-/bgm/
+# 本地私有：背景音乐库（软链接 → /home/cfcloud/app/asset/bgm/，不随仓库分发）
+/bgm
 
-# 本地私有：AI 生成的动态背景素材（1.5G，不随仓库分发）
-/mp4/
+# 本地私有：AI 生成的动态背景素材（软链接 → /home/cfcloud/app/asset/mp4/，不随仓库分发）
+/mp4
+
+# 本地私有：共享素材库里的字体与音色
+# 这四个目录现在都是软链接，指向 /home/cfcloud/app/asset/<类别>/，
+# 素材本体统一由素材库管，仓库不携带（克隆后需自备或建软链接）。
+/font
+/voices
+/footage
 
 # 敏感配置文件（含真实 API Key，本地版本从 ak/key.md 读取）
 config/models.js
