@@ -27,6 +27,7 @@
 | `清冷疏离年轻女声-v1` | 二十五岁左右，中高音域，清透偏冷，带少量轻柔气息；语速从容，尾音收束，表达疏离克制。 | 5.061937 秒 | [清冷疏离年轻女声-v1.wav](../voices/清冷疏离年轻女声-v1.wav) | `820538cccef6d2c889f270de6d2b3a188113ff2fc3c1ed71c3e9e2faaec327d3` |
 | `清澈自然少年音-v1` | 十六岁左右，中高音域，清澈干净，性别感偏中性；语速适中，节奏轻快，表达真诚。 | 5.061937 秒 | [清澈自然少年音-v1.wav](../voices/清澈自然少年音-v1.wav) | `8700f79585daa498bfc0b3d3c6958463d5041eaf01f9491e055e8cc356920043` |
 | `童真自然女童声-v1` | 十岁左右，高音域，清脆纯净；语速适中，节奏轻盈，童真自然，不过度卖萌或卡通化。 | 5.061937 秒 | [童真自然女童声-v1.wav](../voices/童真自然女童声-v1.wav) | `fde4b990b7d197313186a819819a5cc28cb4b129e42136602109bbf424699c4c` |
+| `小豆` | 朗读音色参考样本：中文朗读语音样本，用于旁白配音的音色参考。 | 13.822438 秒 | [小豆.wav](../voices/小豆.wav) | `294b2c0023f14f81798d2e05d5a5816a8b9c66f999269bb61188bb256aa48536` |
 | `English-Exhausted-Weak-Young-Male-v1` | 十八至十九岁英文男声，气息虚弱、低能量，略带沙哑质感；语速偏慢但清晰，表达颓废克制而自然。 | 5.061937 秒 | [English-Exhausted-Weak-Young-Male-v1.wav](../voices/English-Exhausted-Weak-Young-Male-v1.wav) | `8de35d6e3618b9b25d30feff346b12a1281f4bbaaa5afa309a8895f871c42ba9` |
 | `English-Bright-High-Pitched-Teenage-Female-v1` | 十五至十六岁英文女声，高音域，明亮通透、能量充沛；表达高调自信，节奏活泼，不过度卡通化。 | 5.061937 秒 | [English-Bright-High-Pitched-Teenage-Female-v1.wav](../voices/English-Bright-High-Pitched-Teenage-Female-v1.wav) | `de46d226619e3e37a03b86ddb29855f42b1f35e1dc0f7a2f218acd2b4d0876c4` |
 | `English-Ultra-High-Pitched-Teenage-Male-v1` | 十五至十六岁英文少年男声，极高音域，明亮通透、能量充沛；表达高调自信，节奏活泼，音色接近女声边界。 | 5.061937 秒 | [English-Ultra-High-Pitched-Teenage-Male-v1.wav](../voices/English-Ultra-High-Pitched-Teenage-Male-v1.wav) | `7c0d370491146dbc9f0c60cdbaedc329e2f10790528ec678fae6d39ef2a156dd` |
@@ -35,7 +36,7 @@
 用户选择内置音色后，按 [config/models.js](../config/models.js) 定义的两条路线使用（真实调用以 [mimo-tts-guide.md](mimo-tts-guide.md) 为准），全部片段保持同一份已确认音色：
 
 - **mimo 平台原声（`mimo.builtInVoices`，如冰糖、茉莉、白桦等）**：在 `audio.voice` 直接填音色名调用 `mimo-v2.5-tts` 生成旁白。
-- **skill 自带克隆音色（`mimo.cloneVoices`，如温厚沉稳青年男声等 13 个）**：把本清单对应 WAV 转 base64，在 `audio.voice` 填 `data:audio/wav;base64,<数据>`，用 `mimo-v2.5-tts-voiceclone` 生成旁白；清单中的 WAV 文件是该音色身份与标准化的唯一权威来源。
+- **skill 自带克隆音色（`mimo.cloneVoices`，如温厚沉稳青年男声等 14 个）**：把本清单对应 WAV 转 base64，在 `audio.voice` 填 `data:audio/wav;base64,<数据>`，用 `mimo-v2.5-tts-voiceclone` 生成旁白；清单中的 WAV 文件是该音色身份与标准化的唯一权威来源。
 
 当前片段的准确旁白仍只由定稿文本决定。
 
