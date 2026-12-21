@@ -18,6 +18,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import time
 
@@ -76,12 +77,14 @@ def write_srt(cues, base, path, no_punct=False):
     return n
 
 
-def bottom_texts(item, order):
+def bottom_texts(item, order, tag_prefix=""):
     """按方案的 bottom_order 拼下区：note（贴上缘）+ credit（贴下缘）。
 
     order 里除最后一项外的都进 note，最后一项进 credit。
+    tag_prefix：方案给了 text.tags_prefix（如 "#"）时，标签统一带这个前缀；
+    不给则保持原行为（去掉标签自带的 #）。
     """
-    tags = " ".join(t.lstrip("#") for t in item.get("tags", []))
+    tags = " ".join(tag_prefix + t.lstrip("#") for t in item.get("tags", []))
     parts = {"tags": tags, "detail": item.get("detail", ""),
              "source": item.get("source_line", "")}
     note_bits, credit_bits = [], []
@@ -174,9 +177,29 @@ def pick_bgm(scheme, outdir):
     return None
 
 
+def apply_font_override(scheme):
+    """方案指定 font_file 时，上下区文字全部用这个字体文件（字幕字体由 subtitles.style 管）。
+
+    不指定就沿用 layouts.json 的 serif / sans 候选，保持已有方案不变。
+    """
+    p = scheme.get("font_file")
+    if not p or not os.path.exists(p):
+        if p:
+            print(f"  ! 方案指定的字体不存在，沿用默认黑体：{p}")
+        return None
+    from PIL import ImageFont
+
+    def _load(role, size_px, _p=p):
+        return ImageFont.truetype(_p, size_px)
+
+    fv.load_font = _load
+    return p
+
+
 def render_one(item, scheme, outdir, cues=None, bgm=None, title=None,
                subtitle=None, work=WORK):
     from PIL import Image
+    apply_font_override(scheme)
     no = item["no"]
     out_path = os.path.join(outdir, f"{no}.mp4")
     src = item["source"]
@@ -212,7 +235,7 @@ def render_one(item, scheme, outdir, cues=None, bgm=None, title=None,
         # 下区只放方案指定的几行，详解段落不出现
         note, credit = "", ""
     else:
-        note, credit = bottom_texts(item, order)
+        note, credit = bottom_texts(item, order, text_rule.get("tags_prefix", ""))
     text_spec = {"text": {"title": title or item.get("title", ""),
                           "subtitle": subtitle or item.get("subtitle", ""),
                           "note": note, "credit": credit}}
@@ -223,7 +246,8 @@ def render_one(item, scheme, outdir, cues=None, bgm=None, title=None,
                    (layout.get("band_stack") or {}).get("bottom", {}))
 
     if bottom_rows:
-        contents = {"tags": " ".join(t.lstrip("#") for t in item.get("tags", [])),
+        contents = {"tags": " ".join(text_rule.get("tags_prefix", "")
+                                     + t.lstrip("#") for t in item.get("tags", [])),
                     "source": item.get("source_line", ""),
                     "detail": item.get("detail", "")}
         draw_bottom_rows(layer, geo, blocks, bottom_rows, contents, cw, ch,
@@ -270,6 +294,8 @@ def render_one(item, scheme, outdir, cues=None, bgm=None, title=None,
         "fade": scheme.get("fade", {"video_in": 0.4, "video_out": 0.6,
                                      "audio_in": 0.4, "audio_out": 0.6}),
         "text_fade": scheme.get("text_fade", {"start": 0.3, "duration": 0.6}),
+        # 编码参数:方案可覆盖 crf / preset(批量出片用 crf 26 + veryfast 压体积)
+        "enc": scheme.get("enc", {}),
         "overrides": {},
         "output": out_path,
     }
@@ -282,28 +308,48 @@ def render_one(item, scheme, outdir, cues=None, bgm=None, title=None,
     cmd = rv.build_command(spec, geo, cw, ch, fps, dur, src, info["has_audio"],
                             band_png, text_png, out_path)
     # 主体原声也要淡入淡出（技能的 build_command 只给 BGM 加了淡入淡出）：
-    # 台词突然开/断会很难听，首尾各淡 1 秒，循环播放时接缝也顺。
+    # 台词突然开/断会很难听，循环播放时接缝也顺。
+    # 用 scheme 的 fade.subject_audio_in / subject_audio_out（秒，默认 0 = 不动原声）。
+    # 不能直接复用 fade.audio_in：那是 BGM 的淡入时长（常为 1 秒），
+    # 套到原声上会把第一个字吃掉。
     fade = scheme.get("fade") or {}
-    ain = float(fade.get("audio_in", 0))
-    aout = float(fade.get("audio_out", 0))
+    ain = float(fade.get("subject_audio_in", 0))
+    aout = float(fade.get("subject_audio_out", 0))
     if ain > 0 or aout > 0:
         af = []
         if ain > 0:
             af.append(f"afade=t=in:st=0:d={ain}")
         if aout > 0:
             af.append(f"afade=t=out:st={max(0.0, dur - aout):.3f}:d={aout}")
-        cmd = [c.replace("[0:a]aresample=44100,volume=",
-                         "[0:a]aresample=44100," + ",".join(af) + ",volume=")
-                if "filter_complex" in c else c for c in cmd]
-    # 提速（只改算法不改观感）：F1 的 gblur 在全画布上极慢，先降到 1/4 尺寸模糊再放大
-    cmd = [c.replace("scale=1080:1920:force_original_aspect_ratio=increase,"
-                     "crop=1080:1920,gblur=sigma=57.60",
-                     "scale=270:480:force_original_aspect_ratio=increase,"
-                     "crop=270:480,gblur=sigma=14.40,scale=1080:1920")
-            if "filter_complex" in c else c for c in cmd]
-    if "-preset" in cmd:
+        # 注意：filter_complex 的**值**里不含 "filter_complex" 字样，
+        # 判断条件必须写成 `c == cmd[idx+1]`，用 `"filter_complex" in c` 永远是 False。
+        key = "-filter_complex"
+        if key in cmd:
+            i = cmd.index(key) + 1
+            cmd[i] = cmd[i].replace(
+                "[0:a]aresample=44100,volume=",
+                "[0:a]aresample=44100," + ",".join(af) + ",volume=")
+    # 提速（只改算法不改观感）：F1 的 gblur 在全画布上极慢，先降到 1/4 尺寸模糊再放大。
+    # 背景只是一层模糊底，sigma 同比例缩小，观感一致；画布尺寸不同都按 1/4 处理。
+    key = "-filter_complex"
+    if key in cmd:
+        i = cmd.index(key) + 1
+        g = cmd[i]
+        m = re.search(r"scale=(\d+):(\d+):force_original_aspect_ratio=increase,"
+                      r"crop=\d+:\d+,gblur=sigma=([0-9.]+)", g)
+        if m:
+            w, h, sig = int(m.group(1)), int(m.group(2)), float(m.group(3))
+            small = (f"scale={max(2, w // 4)}:{max(2, h // 4)}:"
+                     f"force_original_aspect_ratio=increase,"
+                     f"crop={max(2, w // 4)}:{max(2, h // 4)},"
+                     f"gblur=sigma={sig / 4:.2f},scale={w}:{h}")
+            g = g[:m.start()] + small + g[m.end():]
+            cmd[i] = g
+    # 编码参数:方案里的 enc.crf / enc.preset 优先,没给才用原来的 crf 20 + veryfast
+    _enc = scheme.get("enc") or {}
+    if "-preset" in cmd and "preset" not in _enc:
         cmd[cmd.index("-preset") + 1] = "veryfast"
-    if "-crf" in cmd:
+    if "-crf" in cmd and "crf" not in _enc:
         cmd[cmd.index("-crf") + 1] = "20"
     cmd += ["-threads", "4"]
 
@@ -328,12 +374,16 @@ def main():
     ap.add_argument("--outdir", required=True)
     ap.add_argument("--cues", default=None)
     ap.add_argument("--bgm", default=None)
+    ap.add_argument("--bgm-volume", type=float, default=None,
+                    help="覆盖方案的 bgm.volume（按片段原声响度逐支算出来的增益）")
     ap.add_argument("--title", default=None)
     ap.add_argument("--subtitle", default=None)
     ap.add_argument("--src-dir", default=None)
     args = ap.parse_args()
 
     scheme = json.load(open(args.scheme, encoding="utf-8"))
+    if args.bgm_volume is not None:
+        scheme.setdefault("bgm", {})["volume"] = args.bgm_volume
     if args.src_dir:
         scheme["src_dir"] = args.src_dir
     plan = json.load(open(args.plan, encoding="utf-8"))

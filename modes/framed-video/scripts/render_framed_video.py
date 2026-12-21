@@ -426,8 +426,11 @@ def build_command(spec: dict, geo: dict, cw: int, ch: int, fps: int, duration: f
         audio_labels.append("abgm")
 
     if len(audio_labels) == 2:
+        # duration=longest：实测 duration=first 在同一 filter_complex 里还有视频分支时，
+        # 会把音轨截短约 0.5 秒（视频 19.2s / 音频 18.66s）。两路输入都被 -t 限到同一
+        # 时长，longest 与 first 的本意一致，再由输出 -t 收口。
         fc.append(f"[{audio_labels[0]}][{audio_labels[1]}]"
-                  f"amix=inputs=2:normalize=0:duration=first[aout]")
+                  f"amix=inputs=2:normalize=0:duration=longest[aout]")
     elif len(audio_labels) == 1:
         fc.append(f"[{audio_labels[0]}]anull[aout]")
 
@@ -436,8 +439,14 @@ def build_command(spec: dict, geo: dict, cw: int, ch: int, fps: int, duration: f
         cmd += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
     else:
         cmd += ["-an"]
+    # 编码参数可由方案覆盖(enc["crf"] / enc["preset"])。
+    # 批量出片时用 crf 26 + preset veryfast:体积能降到原来的三分之一,
+    # 几何与观感不受影响(方案 H1 的批量生产一节也是这么说的)。
+    enc = spec.get("enc") or {}
+    crf = str(enc.get("crf", 18))
+    preset = str(enc.get("preset", "medium"))
     cmd += ["-t", f"{duration}", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-            "-crf", "18", "-preset", "medium", "-movflags", "+faststart", out_path]
+            "-crf", crf, "-preset", preset, "-movflags", "+faststart", out_path]
     return cmd
 
 
