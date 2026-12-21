@@ -5,15 +5,6 @@
 </p>
 
 <p align="center">
-  <img src="./repository-assets/repository-covers/director-cover.png" alt="director：从创意到完整视频的导演 Agent Skill" width="100%">
-</p>
-
-<p align="center">
-  <a href="./SKILL.md"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent-Skill-111111"></a>
-  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-2EA44F"></a>
-</p>
-
-<p align="center">
   <a href="#关于-director">关于</a> ·
   <a href="#创作模式">创作模式</a> ·
   <a href="#快速开始">快速开始</a> ·
